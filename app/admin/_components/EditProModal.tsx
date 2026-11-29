@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { CITIES, PROFESSIONS } from "@/lib/options";
+import { proFieldsError } from "@/lib/validate";
 import { C, adminInput, adminSelect } from "./constants";
 import { Modal, ModalField } from "./Modal";
 import type { Pro } from "./types";
@@ -58,7 +59,10 @@ export function EditProModal({ pro, onClose, onSaved }: {
       setForm(v => ({ ...v, [k]: k === "pricePerLead" ? Number(e.target.value) : e.target.value }));
 
   async function submit(e: { preventDefault(): void }) {
-    e.preventDefault(); setSaving(true); setError("");
+    e.preventDefault(); setError("");
+    const invalid = proFieldsError(form);
+    if (invalid) { setError(invalid); return; }
+    setSaving(true);
     const res = await fetch(`/api/admin/pros/${pro.id}`, {
       method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(form),
     });

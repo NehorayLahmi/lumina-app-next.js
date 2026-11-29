@@ -32,7 +32,7 @@ export function LeadForm({ profession, city, proName }: Props) {
     if (!phone.trim()) {
       setPhoneErr("יש להזין מספר טלפון"); valid = false;
     } else if (!isValidPhone(phone.trim())) {
-      setPhoneErr("מספר לא תקין — יש להזין מספר ישראלי (לדוגמה: 050-1234567)"); valid = false;
+      setPhoneErr("מספר לא תקין — יש להזין מספר ישראלי (לדוגמה: 050-1234567 או ‎+972-50-1234567)"); valid = false;
     }
     if (!valid) return;
 

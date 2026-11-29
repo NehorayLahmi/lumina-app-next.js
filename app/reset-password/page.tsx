@@ -3,6 +3,7 @@
 import { useState, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { isValidPassword } from "@/lib/validate";
 
 function ResetPasswordForm() {
   const router = useRouter();
@@ -43,6 +44,10 @@ function ResetPasswordForm() {
     e.preventDefault();
     setError("");
 
+    if (!isValidPassword(password)) {
+      setError("הסיסמה חייבת להכיל בין 6 ל-100 תווים");
+      return;
+    }
     if (password !== confirm) {
       setError("הסיסמאות אינן תואמות");
       return;

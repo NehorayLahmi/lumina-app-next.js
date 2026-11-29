@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { PROFESSIONS, CITIES } from "@/lib/options";
-import { isValidEmail, isValidPhone, isValidName, isValidPassword } from "@/lib/validate";
+import { isValidEmail, isValidPhone, isValidName, isValidPassword, PHONE_ERROR } from "@/lib/validate";
 
 const C = {
   bg:           "#15171c",
@@ -104,7 +104,7 @@ export default function RegisterPage() {
       return;
     }
     if (!isValidPhone(phone.trim())) {
-      setError("מספר טלפון לא תקין — יש להזין מספר ישראלי (לדוגמה: 050-1234567)");
+      setError(PHONE_ERROR);
       return;
     }
     if (!isValidPassword(password)) {

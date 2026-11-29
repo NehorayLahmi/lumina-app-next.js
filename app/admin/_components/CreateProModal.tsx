@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { CITIES, PROFESSIONS } from "@/lib/options";
+import { isValidEmail, isValidPassword, proFieldsError } from "@/lib/validate";
 import { C, adminInput, adminSelect } from "./constants";
 import { Modal, ModalField } from "./Modal";
 
@@ -56,7 +57,13 @@ export function CreateProModal({ onClose, onCreated }: {
       setForm(v => ({ ...v, [k]: k === "pricePerLead" ? Number(e.target.value) : e.target.value }));
 
   async function submit(e: { preventDefault(): void }) {
-    e.preventDefault(); setSaving(true); setError("");
+    e.preventDefault(); setError("");
+    const invalid =
+      (!isValidEmail(form.email.trim()) && "כתובת אימייל לא תקינה") ||
+      (!isValidPassword(form.password) && "הסיסמה חייבת להכיל בין 6 ל-100 תווים") ||
+      proFieldsError(form);
+    if (invalid) { setError(invalid); return; }
+    setSaving(true);
     const res = await fetch("/api/admin/pros", {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(form),
     });
