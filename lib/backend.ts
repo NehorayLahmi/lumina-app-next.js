@@ -42,12 +42,18 @@ export async function readJsonSafe(res: Response): Promise<Record<string, unknow
   return { message: SERVER_ERROR_MESSAGE };
 }
 
+/**
+ * תשובות API פרטיות (נתוני משתמש) לא נשמרות בשום Cache — לא בדפדפן ולא בפרוקסי.
+ * משמש את כל התשובות שעוברות דרך העזרים כאן; כולן JSON מנתיבי API, ואף אחת מהן אינה תוכן ציבורי שכדאי לשמור.
+ */
+export const PRIVATE_NO_STORE = { "Cache-Control": "private, no-store" } as const;
+
 /** תשובה אחידה כשהשרת לא זמין / לא ענה בזמן */
 export function connectionErrorResponse(): NextResponse {
-  return NextResponse.json({ message: CONNECTION_ERROR_MESSAGE }, { status: 503 });
+  return NextResponse.json({ message: CONNECTION_ERROR_MESSAGE }, { status: 503, headers: PRIVATE_NO_STORE });
 }
 
 /** העברת תשובת השרת ללקוח כמו שהיא (אותו סטטוס), עם גוף JSON בטוח */
 export async function forwardBackendResponse(res: Response): Promise<NextResponse> {
-  return NextResponse.json(await readJsonSafe(res), { status: res.status });
+  return NextResponse.json(await readJsonSafe(res), { status: res.status, headers: PRIVATE_NO_STORE });
 }

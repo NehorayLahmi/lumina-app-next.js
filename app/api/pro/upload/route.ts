@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { v2 as cloudinary } from "cloudinary";
+import { cookies } from "next/headers";
 import { getAuthUser } from "@/lib/auth";
+import { verifyUserWithServer } from "@/lib/serverSession";
 
 const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 const MAX_BYTES = 5 * 1024 * 1024; // 5 MB
@@ -25,12 +27,35 @@ function uploadBuffer(
   });
 }
 
-// POST /api/pro/upload  — multipart/form-data { file: File }
-export async function POST(req: NextRequest) {
+/**
+ * נציג מחובר שמאומת מול השרת: קיים ב-DB, עדיין נציג, ועם אותו פרופיל.
+ * מחזיר את מזהה הפרופיל מה-DB, או תשובת שגיאה (401 / 503).
+ */
+async function requireVerifiedPro(): Promise<{ proProfileId: string } | { response: NextResponse }> {
   const user = await getAuthUser();
   if (!user?.proProfileId) {
-    return NextResponse.json({ message: "לא מחובר" }, { status: 401 });
+    return { response: NextResponse.json({ message: "לא מחובר" }, { status: 401 }) };
   }
+  const token = (await cookies()).get("auth_token")?.value;
+  if (!token) {
+    return { response: NextResponse.json({ message: "לא מחובר" }, { status: 401 }) };
+  }
+  const verified = await verifyUserWithServer(token, user.userId);
+  if (!verified.ok) {
+    return { response: NextResponse.json({ message: verified.message }, { status: verified.status }) };
+  }
+  if (verified.user.role !== "PRO" || !verified.user.proProfileId) {
+    return { response: NextResponse.json({ message: "לא מחובר" }, { status: 401 }) };
+  }
+  return { proProfileId: verified.user.proProfileId };
+}
+
+// POST /api/pro/upload  — multipart/form-data { file: File }
+export async function POST(req: NextRequest) {
+  // אימות מול השרת לפני כל פעולה ב-Cloudinary; הפרופיל (והתיקייה) מה-DB, לא מהלקוח
+  const auth = await requireVerifiedPro();
+  if ("response" in auth) return auth.response;
+  const { proProfileId } = auth;
 
   let formData: FormData;
   try {
@@ -58,7 +83,7 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const folder = `leads_machine/pro_${user.proProfileId}`;
+  const folder = `leads_machine/pro_${proProfileId}`;
   const buffer = Buffer.from(await file.arrayBuffer());
 
   try {
@@ -71,10 +96,10 @@ export async function POST(req: NextRequest) {
 
 // DELETE /api/pro/upload  — JSON { publicId: string }
 export async function DELETE(req: NextRequest) {
-  const user = await getAuthUser();
-  if (!user?.proProfileId) {
-    return NextResponse.json({ message: "לא מחובר" }, { status: 401 });
-  }
+  // אימות מול השרת לפני כל פעולה ב-Cloudinary; הפרופיל (והתיקייה) מה-DB, לא מהלקוח
+  const auth = await requireVerifiedPro();
+  if ("response" in auth) return auth.response;
+  const { proProfileId } = auth;
 
   let body: { publicId?: string };
   try {
@@ -88,7 +113,7 @@ export async function DELETE(req: NextRequest) {
   }
 
   // Security: public_id must be inside this pro's folder
-  const expectedPrefix = `leads_machine/pro_${user.proProfileId}/`;
+  const expectedPrefix = `leads_machine/pro_${proProfileId}/`;
   if (!body.publicId.startsWith(expectedPrefix)) {
     return NextResponse.json({ message: "גישה נדחתה" }, { status: 403 });
   }

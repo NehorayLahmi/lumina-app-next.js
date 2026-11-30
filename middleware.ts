@@ -1,9 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { jwtVerify } from "jose";
-
-const JWT_SECRET = new TextEncoder().encode(
-  process.env.JWT_SECRET
-);
+import { getJwtSecretKey } from "@/lib/jwtSecret";
 
 // 1. הגדרת נתיבים ציבוריים שלא דורשים להתחבר
 const PUBLIC_PATHS = ["/login", "/register", "/forgot-password", "/api/auth"];
@@ -45,6 +42,20 @@ export async function middleware(req: NextRequest) {
     const url = new URL("/login", req.url);
     url.searchParams.set("from", pathname);
     return NextResponse.redirect(url);
+  }
+
+  // התנתקות רק מוחקת את העוגייה ולא מאמתת טוקן — חייבת לעבוד תמיד, גם כש-JWT_SECRET חסר
+  if (pathname === "/api/auth/logout") {
+    return NextResponse.next();
+  }
+
+  // יש טוקן — צריך את ה-secret כדי לאמת אותו. secret חסר → שגיאת שרת (fail closed), בלי לחשוף פרטים
+  let JWT_SECRET: Uint8Array;
+  try {
+    JWT_SECRET = getJwtSecretKey();
+  } catch {
+    console.error("[middleware] JWT_SECRET is not configured — denying access");
+    return new NextResponse("Server configuration error", { status: 500, headers: { "Cache-Control": "private, no-store" } });
   }
 
   // 4. אם המשתמש כבר מחובר (יש טוקן) ומנסה להיכנס ל-login, נעביר אותו לאזור האישי.

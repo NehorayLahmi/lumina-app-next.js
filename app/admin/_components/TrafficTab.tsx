@@ -3,6 +3,7 @@
 import type React from "react";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { useAuth } from "@/context/AuthContext";
 import { CITIES, PROFESSIONS } from "@/lib/options";
 import { C, adminInput, adminSelect, STATUS_LABELS } from "./constants";
 import { labelOf, formatDate, formatDuration } from "./helpers";
@@ -31,6 +32,7 @@ export function TrafficTab({ pros, onJobChange }: { pros: Pro[]; onJobChange?: (
   const [loadError, setLoadError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
   const router = useRouter();
+  const { expireSession } = useAuth();
 
   const [deleteTarget, setDeleteTarget] = useState<Lead | null>(null);
   const [deleteBusy, setDeleteBusy] = useState(false);
@@ -152,9 +154,9 @@ export function TrafficTab({ pros, onJobChange }: { pros: Pro[]; onJobChange?: (
     fetch(`/api/admin/${sub}?${params.toString()}`)
       .then(async r => {
         if (cancelled) return;
-        // Session פג → מנקים את העוגייה וחוזרים להתחברות
+        // Session פג → מנקים את העוגייה ואת המשתמש ב-AuthContext, וחוזרים להתחברות
         if (r.status === 401) {
-          await fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
+          await expireSession();
           router.push("/login?from=/admin");
           router.refresh();
           return;
@@ -176,7 +178,7 @@ export function TrafficTab({ pros, onJobChange }: { pros: Pro[]; onJobChange?: (
       .finally(() => { if (!cancelled) setLoading(false); });
 
     return () => { cancelled = true; };
-  }, [sub, page, search, filterPro, dateFrom, dateTo, reloadKey, router]);
+  }, [sub, page, search, filterPro, dateFrom, dateTo, reloadKey, router, expireSession]);
 
   function handleSubChange(s: TrafficSub) { setSub(s); setPage(1); setExpandedId(null); }
 

@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useAuth } from "@/context/AuthContext";
 import { C } from "./_components/constants";
 import { OverviewTab } from "./_components/OverviewTab";
 import { ProsTab } from "./_components/ProsTab";
@@ -14,6 +15,7 @@ const VALID_TABS: Tab[] = ["overview", "pros", "pages", "traffic"];
 export default function AdminClient() {
   const searchParams = useSearchParams();
   const router = useRouter();
+  const { expireSession } = useAuth();
   const initialTab = (searchParams.get("tab") ?? "overview") as Tab;
   const [tab, setTab]     = useState<Tab>(VALID_TABS.includes(initialTab) ? initialTab : "overview");
   const [stats, setStats] = useState<Stats | null>(null);
@@ -25,13 +27,13 @@ export default function AdminClient() {
   const [error, setError]     = useState("");
   const [partialError, setPartialError] = useState("");
 
-  // Session פג (401) → מנקים את העוגייה וחוזרים למסך ההתחברות.
-  // הניקוי מונע לולאת הפניות אם העוגייה עדיין נראית תקינה ל-middleware.
+  // Session פג (401) → מנקים את העוגייה ואת המשתמש ב-AuthContext, וחוזרים למסך ההתחברות.
+  // ניקוי שניהם מונע הפניה חוזרת: לא מה-middleware (עוגייה) ולא מדף ההתחברות (משתמש ישן בזיכרון).
   const goToLogin = useCallback(async () => {
-    await fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
+    await expireSession();
     router.push("/login?from=/admin");
     router.refresh();
-  }, [router]);
+  }, [router, expireSession]);
 
   const loadAll = useCallback(async (initial = false) => {
     if (initial) setLoading(true);

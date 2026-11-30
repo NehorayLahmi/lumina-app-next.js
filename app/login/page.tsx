@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { isValidEmail } from "@/lib/validate";
+import { safeRedirectPath } from "@/lib/safeRedirect";
 
 // ── Color tokens ────────────────────────────────────────────────────────────
 const C = {
@@ -21,7 +22,7 @@ const C = {
 };
 
 function LoginForm() {
-  const { login, user, loading } = useAuth();
+  const { login, user, loading, revalidate } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -35,11 +36,23 @@ function LoginForm() {
   const cardRef  = useRef<HTMLElement>(null);
   const glowRef  = useRef<HTMLDivElement>(null);
 
+  // סנכרון מול השרת בכניסה לדף: אם ה-middleware מחק עוגייה שפגה בזמן ניווט, AuthContext עדיין
+  // מחזיק את המשתמש הקודם — בלי הסנכרון דף ההתחברות היה מפנה בחזרה לדשבורד (הפניה מיותרת).
+  const [synced, setSynced] = useState(false);
   useEffect(() => {
-    if (!loading && user) {
-      router.replace(user.role === "ADMIN" ? "/admin" : "/pro/dashboard");
+    let active = true;
+    revalidate().finally(() => { if (active) setSynced(true); });
+    return () => { active = false; };
+  }, [revalidate]);
+
+  // משתמש מחובר → ליעד המבוקש (?from=) אם הוא נתיב פנימי מורשה לתפקיד, אחרת לדשבורד.
+  // התלות היא בערך המחרוזת (ולא באובייקט searchParams) — כדי שהפניה חוזרת לאותה כתובת לא תפעיל את האפקט שוב
+  const fromParam = searchParams.get("from");
+  useEffect(() => {
+    if (synced && !loading && user) {
+      router.replace(safeRedirectPath(fromParam, user.role));
     }
-  }, [loading, user, router]);
+  }, [synced, loading, user, router, fromParam]);
 
   // Mouse parallax + cursor glow
   useEffect(() => {
@@ -94,8 +107,8 @@ function LoginForm() {
       return;
     }
 
-    const from = searchParams.get("from");
-    router.push(from ?? (result.user?.role === "ADMIN" ? "/admin" : "/pro/dashboard"));
+    // רק נתיב פנימי מורשה לתפקיד; כל השאר → הדשבורד
+    if (result.user) router.push(safeRedirectPath(searchParams.get("from"), result.user.role));
   }
 
   if (loading) return (

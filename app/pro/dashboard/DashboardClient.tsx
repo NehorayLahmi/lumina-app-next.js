@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
+import { useAuth } from "@/context/AuthContext";
 import { C } from "./_components/constants";
 import { OverviewTab } from "./_components/OverviewTab";
 import { ActivityTab } from "./_components/ActivityTab";
@@ -16,6 +17,7 @@ interface Props {
 
 export default function DashboardClient({ email, proId }: Props) {
   const router = useRouter();
+  const { logout, expireSession } = useAuth();
   const isAdminView = Boolean(proId);
   const [pro, setPro]           = useState<ProData | null>(null);
   const [loading, setLoading]   = useState(true);
@@ -27,7 +29,9 @@ export default function DashboardClient({ email, proId }: Props) {
     const url = isAdminView ? `/api/admin/pros/${proId}/dashboard` : "/api/pro/dashboard";
     try {
       const r = await fetch(url);
+      // Session פג → מנקים את העוגייה ואת המשתמש ב-AuthContext (שגיאת שרת זמנית לא מגיעה לכאן)
       if (r.status === 401) {
+        await expireSession();
         router.push("/login");
         router.refresh();
         return;
@@ -43,7 +47,7 @@ export default function DashboardClient({ email, proId }: Props) {
     } finally {
       if (initial) setLoading(false);
     }
-  }, [proId, isAdminView, router]);
+  }, [proId, isAdminView, router, expireSession]);
 
   useEffect(() => {
     loadData(true);
@@ -92,7 +96,12 @@ export default function DashboardClient({ email, proId }: Props) {
       router.push("/admin?tab=pros");
       return;
     }
-    await fetch("/api/auth/logout", { method: "POST" });
+    const { error } = await logout();
+    // כישלון: הנציג נשאר מחובר ולא מועבר למסך התחברות
+    if (error) {
+      window.alert(error);
+      return;
+    }
     router.push("/login");
     router.refresh();
   }

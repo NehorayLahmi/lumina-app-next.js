@@ -23,7 +23,15 @@ interface AuthContextValue {
     email: string,
     password: string
   ) => Promise<{ error?: string; user?: AuthUser }>;
-  logout: () => Promise<void>;
+  /** התנתקות. מחזיר error אם השרת לא אישר — במקרה כזה המשתמש נשאר מחובר */
+  logout: () => Promise<{ error?: string }>;
+  /**
+   * Session פג (השרת החזיר 401): מנסה למחוק את העוגייה ומנקה את המשתמש מהזיכרון בכל מקרה —
+   * ה-Session כבר לא תקף. לשימוש רק בתגובה ל-401, לא ל-Logout רגיל ולא לשגיאות שרת זמניות.
+   */
+  expireSession: () => Promise<void>;
+  /** סנכרון מול השרת: Session תקף → המשתמש, 401 → ריק, שגיאה זמנית → ללא שינוי */
+  revalidate: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -74,13 +82,42 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     []
   );
 
-  const logout = useCallback(async () => {
-    await fetch("/api/auth/logout", { method: "POST" });
+  // המשתמש מנוקה מהזיכרון רק אחרי שהשרת אישר את מחיקת העוגייה.
+  // בכישלון — מוחזרת שגיאה, והמשתמש נשאר מחובר (העוגייה עדיין קיימת).
+  const logout = useCallback(async (): Promise<{ error?: string }> => {
+    let res: Response;
+    try {
+      res = await fetch("/api/auth/logout", { method: "POST" });
+    } catch {
+      return { error: "שגיאת חיבור — ההתנתקות לא בוצעה, נסה שוב" };
+    }
+    if (!res.ok) return { error: "ההתנתקות נכשלה — נסה שוב" };
+    setUser(null);
+    return {};
+  }, []);
+
+  const expireSession = useCallback(async (): Promise<void> => {
+    await fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
     setUser(null);
   }, []);
 
+  const revalidate = useCallback(async (): Promise<void> => {
+    try {
+      const r = await fetch("/api/auth/me", { cache: "no-store" });
+      if (r.ok) {
+        const data = (await r.json().catch(() => null)) as AuthUser | null;
+        if (data) setUser(data);
+      } else if (r.status === 401) {
+        setUser(null);
+      }
+      // 5xx / תשובה לא צפויה — לא משנים את המצב
+    } catch {
+      // שגיאת רשת — לא משנים את המצב
+    }
+  }, []);
+
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, logout, expireSession, revalidate }}>
       {children}
     </AuthContext.Provider>
   );

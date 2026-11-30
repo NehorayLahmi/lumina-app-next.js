@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { v2 as cloudinary } from "cloudinary";
+import { cookies } from "next/headers";
 import { getAuthUser } from "@/lib/auth";
+import { verifyUserWithServer } from "@/lib/serverSession";
 
 const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 const MAX_BYTES = 5 * 1024 * 1024;
@@ -25,8 +27,11 @@ function uploadBuffer(
   });
 }
 
-// POST /api/admin/upload  — FormData { file: File, proId: string }
-export async function POST(req: NextRequest) {
+/**
+ * מנהל מחובר שמאומת מול השרת: קיים ב-DB ועדיין מנהל. התפקיד נלקח מה-DB, לא מהלקוח.
+ * מחזיר תשובת שגיאה (401 / 403 / 503), או null אם הפעולה מותרת.
+ */
+async function requireVerifiedAdmin(): Promise<NextResponse | null> {
   const user = await getAuthUser();
   // לא מחובר → 401; מחובר בלי הרשאת מנהל → 403
   if (!user) {
@@ -35,6 +40,25 @@ export async function POST(req: NextRequest) {
   if (user.role !== "ADMIN") {
     return NextResponse.json({ message: "גישה נדחתה" }, { status: 403 });
   }
+  const token = (await cookies()).get("auth_token")?.value;
+  if (!token) {
+    return NextResponse.json({ message: "לא מחובר" }, { status: 401 });
+  }
+  const verified = await verifyUserWithServer(token, user.userId);
+  if (!verified.ok) {
+    return NextResponse.json({ message: verified.message }, { status: verified.status });
+  }
+  if (verified.user.role !== "ADMIN") {
+    return NextResponse.json({ message: "גישה נדחתה" }, { status: 403 });
+  }
+  return null;
+}
+
+// POST /api/admin/upload  — FormData { file: File, proId: string }
+export async function POST(req: NextRequest) {
+  // אימות מול השרת לפני כל פעולה ב-Cloudinary
+  const denied = await requireVerifiedAdmin();
+  if (denied) return denied;
 
   let formData: FormData;
   try {
@@ -72,14 +96,9 @@ export async function POST(req: NextRequest) {
 
 // DELETE /api/admin/upload  — JSON { publicId: string, proId: string }
 export async function DELETE(req: NextRequest) {
-  const user = await getAuthUser();
-  // לא מחובר → 401; מחובר בלי הרשאת מנהל → 403
-  if (!user) {
-    return NextResponse.json({ message: "לא מחובר" }, { status: 401 });
-  }
-  if (user.role !== "ADMIN") {
-    return NextResponse.json({ message: "גישה נדחתה" }, { status: 403 });
-  }
+  // אימות מול השרת לפני כל פעולה ב-Cloudinary
+  const denied = await requireVerifiedAdmin();
+  if (denied) return denied;
 
   let body: { publicId?: string; proId?: string };
   try {
