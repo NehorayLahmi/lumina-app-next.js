@@ -64,11 +64,16 @@ export function CreateProModal({ onClose, onCreated }: {
       proFieldsError(form);
     if (invalid) { setError(invalid); return; }
     setSaving(true);
-    const res = await fetch("/api/admin/pros", {
-      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(form),
-    });
-    if (res.ok) { onCreated(); } else { const d = await res.json(); setError(d.message ?? "שגיאה"); }
-    setSaving(false);
+    try {
+      const res = await fetch("/api/admin/pros", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(form),
+      });
+      if (res.ok) { onCreated(); } else { const d = await res.json().catch(() => ({})); setError(d.message ?? "שגיאה"); }
+    } catch {
+      setError("שגיאת חיבור — נסה שוב");
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (

@@ -22,10 +22,14 @@ export function PagesTab({ pages: initPages, pros }: { pages: LandingPage[]; pro
     setToggling(page.id);
     try {
       const res = await fetch(`/api/admin/landing-pages/${page.id}`, { method: "PATCH" });
-      if (res.ok) {
-        const updated = await res.json();
-        setPages(prev => prev.map(p => p.id === page.id ? { ...p, isDraft: updated.isDraft } : p));
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && typeof data.isDraft === "boolean") {
+        setPages(prev => prev.map(p => p.id === page.id ? { ...p, isDraft: data.isDraft } : p));
+      } else {
+        window.alert(data.message ?? "שגיאה בעדכון מצב הפרסום");
       }
+    } catch {
+      window.alert("שגיאת חיבור לשרת");
     } finally {
       setToggling(null);
     }
@@ -36,6 +40,12 @@ export function PagesTab({ pages: initPages, pros }: { pages: LandingPage[]; pro
     try {
       const res = await fetch(`/api/admin/landing-pages/${page.id}`, { method: "DELETE" });
       if (res.ok) { setPages(prev => prev.filter(p => p.id !== page.id)); setExpandedId(null); }
+      else {
+        const d = await res.json().catch(() => ({}));
+        window.alert(d.message ?? "שגיאה במחיקת הדף");
+      }
+    } catch {
+      window.alert("שגיאת חיבור לשרת");
     } finally {
       setDeleting(null);
       setDeleteConfirm(null);

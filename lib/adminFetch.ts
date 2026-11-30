@@ -2,13 +2,18 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { getAuthUser } from "@/lib/auth";
 import { BACKEND_URL as BACKEND } from "@/lib/config";
+import { backendFetch, connectionErrorResponse, forwardBackendResponse } from "@/lib/backend";
 
 export async function adminProxy(
   path: string,
   init?: RequestInit
 ): Promise<Response | NextResponse> {
   const user = await getAuthUser();
-  if (!user || user.role !== "ADMIN") {
+  // לא מחובר / Session פג → 401; מחובר בלי הרשאת מנהל → 403
+  if (!user) {
+    return NextResponse.json({ message: "לא מחובר" }, { status: 401 });
+  }
+  if (user.role !== "ADMIN") {
     return NextResponse.json({ message: "גישה נדחתה" }, { status: 403 });
   }
 
@@ -18,16 +23,19 @@ export async function adminProxy(
     return NextResponse.json({ message: "לא מחובר" }, { status: 401 });
   }
 
-  const res = await fetch(`${BACKEND}/api/admin${path}`, {
-    ...init,
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
-      ...(init?.headers as Record<string, string> | undefined),
-    },
-    cache: "no-store",
-  });
-
-  const data = await res.json();
-  return NextResponse.json(data, { status: res.status });
+  let res: Response;
+  try {
+    res = await backendFetch(`${BACKEND}/api/admin${path}`, {
+      ...init,
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+        ...(init?.headers as Record<string, string> | undefined),
+      },
+      cache: "no-store",
+    });
+  } catch {
+    return connectionErrorResponse();
+  }
+  return forwardBackendResponse(res);
 }

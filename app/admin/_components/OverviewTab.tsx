@@ -38,6 +38,12 @@ export function OverviewTab({ stats, leads, calls }: { stats: Stats | null; lead
         body: JSON.stringify({ adminNotifyAll: next }),
       });
       if (res.ok) setAdminNotifyAll(next);
+      else {
+        const d = await res.json().catch(() => ({}));
+        window.alert(d.message ?? "שגיאה בשמירת ההגדרה");
+      }
+    } catch {
+      window.alert("שגיאת חיבור לשרת");
     } finally { setSaving(false); }
   };
 
@@ -50,7 +56,7 @@ export function OverviewTab({ stats, leads, calls }: { stats: Stats | null; lead
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ message: broadcastMsg.trim() }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (res.ok) {
         setBroadcastResult(`✅ נשלח ל-${data.sent} נציגים`);
         setBroadcastMsg("");

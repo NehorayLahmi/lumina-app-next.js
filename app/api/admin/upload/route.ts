@@ -28,7 +28,11 @@ function uploadBuffer(
 // POST /api/admin/upload  — FormData { file: File, proId: string }
 export async function POST(req: NextRequest) {
   const user = await getAuthUser();
-  if (!user || user.role !== "ADMIN") {
+  // לא מחובר → 401; מחובר בלי הרשאת מנהל → 403
+  if (!user) {
+    return NextResponse.json({ message: "לא מחובר" }, { status: 401 });
+  }
+  if (user.role !== "ADMIN") {
     return NextResponse.json({ message: "גישה נדחתה" }, { status: 403 });
   }
 
@@ -69,7 +73,11 @@ export async function POST(req: NextRequest) {
 // DELETE /api/admin/upload  — JSON { publicId: string, proId: string }
 export async function DELETE(req: NextRequest) {
   const user = await getAuthUser();
-  if (!user || user.role !== "ADMIN") {
+  // לא מחובר → 401; מחובר בלי הרשאת מנהל → 403
+  if (!user) {
+    return NextResponse.json({ message: "לא מחובר" }, { status: 401 });
+  }
+  if (user.role !== "ADMIN") {
     return NextResponse.json({ message: "גישה נדחתה" }, { status: 403 });
   }
 

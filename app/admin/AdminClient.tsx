@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { C } from "./_components/constants";
 import { OverviewTab } from "./_components/OverviewTab";
 import { ProsTab } from "./_components/ProsTab";
@@ -13,6 +13,7 @@ const VALID_TABS: Tab[] = ["overview", "pros", "pages", "traffic"];
 
 export default function AdminClient() {
   const searchParams = useSearchParams();
+  const router = useRouter();
   const initialTab = (searchParams.get("tab") ?? "overview") as Tab;
   const [tab, setTab]     = useState<Tab>(VALID_TABS.includes(initialTab) ? initialTab : "overview");
   const [stats, setStats] = useState<Stats | null>(null);
@@ -22,31 +23,51 @@ export default function AdminClient() {
   const [leads, setLeads] = useState<Lead[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError]     = useState("");
+  const [partialError, setPartialError] = useState("");
+
+  // Session פג (401) → מנקים את העוגייה וחוזרים למסך ההתחברות.
+  // הניקוי מונע לולאת הפניות אם העוגייה עדיין נראית תקינה ל-middleware.
+  const goToLogin = useCallback(async () => {
+    await fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
+    router.push("/login?from=/admin");
+    router.refresh();
+  }, [router]);
 
   const loadAll = useCallback(async (initial = false) => {
     if (initial) setLoading(true);
     try {
-      const [sR, pR, pgR, cR, lR] = await Promise.all([
+      const responses = await Promise.all([
         fetch("/api/admin/stats"), fetch("/api/admin/pros"), fetch("/api/admin/landing-pages"),
         fetch("/api/admin/calls"), fetch("/api/admin/leads"),
       ]);
-      const [s, p, pg, c, l] = await Promise.all([sR.json(), pR.json(), pgR.json(), cR.json(), lR.json()]);
-      setStats(s);
-      setPros(Array.isArray(p) ? p : []);
-      setPages(Array.isArray(pg) ? pg : []);
-      setCalls(Array.isArray(c) ? c : []);
-      setLeads(Array.isArray(l) ? l : []);
+      if (responses.some(r => r.status === 401)) { await goToLogin(); return; }
+      // כל בקשה מטופלת בנפרד: מה שהצליח מוצג, ומה שנכשל שומר את הנתונים הקודמים
+      const [s, p, pg, c, l] = await Promise.all(responses.map(r => (r.ok ? r.json().catch(() => null) : null)));
+      const okStats = s !== null && typeof s === "object" && !Array.isArray(s);
+      if (okStats) setStats(s);
+      if (Array.isArray(p))  setPros(p);
+      if (Array.isArray(pg)) setPages(pg);
+      if (Array.isArray(c))  setCalls(c);
+      if (Array.isArray(l))  setLeads(l);
+      const failed = [okStats, Array.isArray(p), Array.isArray(pg), Array.isArray(c), Array.isArray(l)].filter(ok => !ok).length;
+      if (failed === 0) setPartialError("");
+      else if (initial) {
+        // כשל מלא בטעינה הראשונה → מסך שגיאה; כשל חלקי → הפאנל מוצג עם הודעה
+        if (failed === responses.length) setError("שגיאה בטעינת הנתונים");
+        else setPartialError("חלק מהנתונים לא נטענו — הנתונים המוצגים עשויים להיות חלקיים. הרענון הבא ינסה שוב.");
+      }
     } catch { if (initial) setError("שגיאה בטעינת הנתונים"); }
-    if (initial) setLoading(false);
-  }, []);
+    finally { if (initial) setLoading(false); }
+  }, [goToLogin]);
 
   // רענון קל של הסטטיסטיקות בלבד (כולל "הכנסה כוללת") — כדי שאישור עסקה מטלגרם יופיע תוך שניות
   const loadStats = useCallback(async () => {
     try {
       const r = await fetch("/api/admin/stats", { cache: "no-store" });
+      if (r.status === 401) { await goToLogin(); return; }
       if (r.ok) setStats(await r.json());
     } catch { /* ננסה שוב בסבב הבא */ }
-  }, []);
+  }, [goToLogin]);
 
   useEffect(() => {
     loadAll(true);
@@ -106,6 +127,11 @@ export default function AdminClient() {
 
       {/* Content */}
       <div style={{ padding: "24px 20px 40px", maxWidth: 900, margin: "0 auto" }}>
+        {partialError && (
+          <p role="alert" style={{ color: C.error, background: `${C.error}14`, border: `1px solid ${C.error}44`, borderRadius: 12, padding: "10px 14px", fontSize: 13, margin: "0 0 16px" }}>
+            {partialError}
+          </p>
+        )}
         {tab === "overview" && <OverviewTab stats={stats} leads={leads} calls={calls} />}
         {tab === "pros"     && <ProsTab pros={pros} onRefresh={loadAll} />}
         {tab === "pages"    && <PagesTab pages={pages} pros={pros} />}

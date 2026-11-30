@@ -13,7 +13,13 @@ export async function PUT(
     return NextResponse.json({ message: "לא מחובר" }, { status: 401 });
   }
   const { id } = await params;
-  const body = await req.json();
+  let body: unknown;
+  try {
+    body = await req.json();
+  } catch {
+    const { NextResponse } = await import("next/server");
+    return NextResponse.json({ message: "גוף הבקשה אינו תקין" }, { status: 400 });
+  }
   return proProxy(`/${user.proProfileId}/landing-pages/${id}`, {
     method: "PUT",
     body: JSON.stringify(body),

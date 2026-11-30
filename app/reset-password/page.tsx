@@ -54,21 +54,26 @@ function ResetPasswordForm() {
     }
 
     setSubmitting(true);
-    const res = await fetch("/api/auth/reset-password", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ token, password }),
-    });
-    const data = await res.json();
-    setSubmitting(false);
+    try {
+      const res = await fetch("/api/auth/reset-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token, password }),
+      });
+      const data = await res.json().catch(() => ({}));
 
-    if (!res.ok) {
-      setError(data.message ?? "איפוס הסיסמה נכשל");
-      return;
+      if (!res.ok) {
+        setError(data.message ?? "איפוס הסיסמה נכשל");
+        return;
+      }
+
+      setDone(true);
+      setTimeout(() => router.push("/login"), 3000);
+    } catch {
+      setError("שגיאת חיבור — נסה שוב");
+    } finally {
+      setSubmitting(false);
     }
-
-    setDone(true);
-    setTimeout(() => router.push("/login"), 3000);
   }
 
   if (done) {

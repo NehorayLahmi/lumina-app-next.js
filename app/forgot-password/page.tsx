@@ -20,21 +20,26 @@ export default function ForgotPasswordPage() {
 
     setSubmitting(true);
 
-    const res = await fetch("/api/auth/forgot-password", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email }),
-    });
-    const data = await res.json();
-    setSubmitting(false);
+    try {
+      const res = await fetch("/api/auth/forgot-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+      const data = await res.json().catch(() => ({}));
 
-    if (!res.ok) {
-      setError(data.message ?? "אירעה שגיאה");
-      return;
+      if (!res.ok) {
+        setError(data.message ?? "אירעה שגיאה");
+        return;
+      }
+
+      // Always show success — backend never reveals if email exists (anti-enumeration)
+      setSent(true);
+    } catch {
+      setError("שגיאת חיבור — נסה שוב");
+    } finally {
+      setSubmitting(false);
     }
-
-    // Always show success — backend never reveals if email exists (anti-enumeration)
-    setSent(true);
   }
 
   return (

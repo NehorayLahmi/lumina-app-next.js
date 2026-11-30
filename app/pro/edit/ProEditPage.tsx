@@ -601,13 +601,15 @@ export default function ProEditPage() {
     (async () => {
       try {
         const res = await fetch("/api/pro/landing-pages");
-        const data: LandingPage[] | { message: string } = await res.json();
+        const data: LandingPage[] | { message?: string } = await res.json().catch(() => ({}));
         if (!res.ok || !Array.isArray(data)) {
           showToast("שגיאה בטעינת הדפים", "error");
           return;
         }
         setPages(data);
         if (data.length > 0) selectPage(data[0]);
+      } catch {
+        showToast("שגיאת חיבור — נסה שוב", "error");
       } finally {
         setLoading(false);
       }
@@ -743,7 +745,7 @@ export default function ProEditPage() {
         }),
       });
       if (!res.ok) {
-        const d = await res.json();
+        const d = await res.json().catch(() => ({}));
         showToast(d.message ?? "שגיאה בשמירה", "error");
       } else {
         const updated: LandingPage = await res.json();
@@ -751,6 +753,8 @@ export default function ProEditPage() {
         setSaveSuccessUrl(`/${updated.profession}/${updated.city}`);
         setTimeout(() => setSaveSuccessUrl(null), 6000);
       }
+    } catch {
+      showToast("שגיאת חיבור — השינויים לא נשמרו, נסה שוב", "error");
     } finally {
       setSaving(false);
     }

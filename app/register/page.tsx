@@ -121,20 +121,25 @@ export default function RegisterPage() {
     }
 
     setSubmitting(true);
-    const res = await fetch("/api/auth/register", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ firstName, lastName, email, phone, city, profession, password }),
-    });
-    const data = await res.json();
-    setSubmitting(false);
+    try {
+      const res = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ firstName, lastName, email, phone, city, profession, password }),
+      });
+      const data = await res.json().catch(() => ({}));
 
-    if (!res.ok) {
-      setError(data.message ?? "ההרשמה נכשלה");
-      return;
+      if (!res.ok) {
+        setError(data.message ?? "ההרשמה נכשלה");
+        return;
+      }
+
+      router.push("/login?registered=1");
+    } catch {
+      setError("שגיאת חיבור — נסה שוב");
+    } finally {
+      setSubmitting(false);
     }
-
-    router.push("/login?registered=1");
   }
 
   const inputStyle = (extraPadding?: string) => ({

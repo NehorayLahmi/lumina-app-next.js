@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { getAuthUser } from "@/lib/auth";
 import { BACKEND_URL as BACKEND } from "@/lib/config";
+import { backendFetch, connectionErrorResponse, forwardBackendResponse } from "@/lib/backend";
 
 // Proxy helper for authenticated PRO → backend calls.
 // path is relative to /api/pros (e.g. "/:proId/landing-pages")
@@ -20,8 +21,9 @@ export async function proProxy(
     return NextResponse.json({ message: "לא מחובר" }, { status: 401 });
   }
 
+  let res: Response;
   try {
-    const res = await fetch(`${BACKEND}/api/pros${path}`, {
+    res = await backendFetch(`${BACKEND}/api/pros${path}`, {
       ...init,
       headers: {
         "Content-Type": "application/json",
@@ -30,9 +32,8 @@ export async function proProxy(
       },
       cache: "no-store",
     });
-    const data = await res.json();
-    return NextResponse.json(data, { status: res.status });
   } catch {
-    return NextResponse.json({ message: "שגיאת חיבור לשרת" }, { status: 503 });
+    return connectionErrorResponse();
   }
+  return forwardBackendResponse(res);
 }

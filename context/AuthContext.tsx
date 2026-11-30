@@ -46,14 +46,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       email: string,
       password: string
     ): Promise<{ error?: string; user?: AuthUser }> => {
-      const res = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
-      });
-      const data = await res.json();
+      // שגיאת רשת / תשובה לא תקינה מוחזרות כ-error — לא נזרקות (אחרת הכפתור נתקע על "מתחבר...")
+      let res: Response;
+      try {
+        res = await fetch("/api/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password }),
+        });
+      } catch {
+        return { error: "שגיאת חיבור — נסה שוב" };
+      }
+      const data = await res.json().catch(() => ({}));
 
       if (!res.ok) return { error: data.message ?? "התחברות נכשלה" };
+      if (!data.user) return { error: "שגיאת שרת — נסה שוב מאוחר יותר" };
 
       const authUser: AuthUser = {
         userId: data.user.id ?? data.user.userId,

@@ -2,6 +2,7 @@
 
 import type React from "react";
 import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { CITIES, PROFESSIONS } from "@/lib/options";
 import { C, adminInput, adminSelect, STATUS_LABELS } from "./constants";
 import { labelOf, formatDate, formatDuration } from "./helpers";
@@ -27,7 +28,9 @@ export function TrafficTab({ pros, onJobChange }: { pros: Pro[]; onJobChange?: (
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
+  const router = useRouter();
 
   const [deleteTarget, setDeleteTarget] = useState<Lead | null>(null);
   const [deleteBusy, setDeleteBusy] = useState(false);
@@ -145,19 +148,35 @@ export function TrafficTab({ pros, onJobChange }: { pros: Pro[]; onJobChange?: (
     if (dateFrom) params.set("dateFrom", dateFrom);
     if (dateTo) params.set("dateTo", dateTo);
 
+    setLoadError("");
     fetch(`/api/admin/${sub}?${params.toString()}`)
-      .then(r => r.json())
-      .then((d: PaginatedResponse<Call | Lead>) => {
+      .then(async r => {
         if (cancelled) return;
+        // Session פג → מנקים את העוגייה וחוזרים להתחברות
+        if (r.status === 401) {
+          await fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
+          router.push("/login?from=/admin");
+          router.refresh();
+          return;
+        }
+        const d: PaginatedResponse<Call | Lead> & { message?: string } = await r.json().catch(() => ({}));
+        if (cancelled) return;
+        // שגיאה בטעינה מוצגת כשגיאה — הרשימה שכבר מוצגת נשמרת (לא מתאפסת)
+        if (!r.ok) {
+          setLoadError(d.message ?? "שגיאה בטעינת הנתונים");
+          return;
+        }
         setItems(Array.isArray(d.items) ? d.items : []);
         setTotal(d.total ?? 0);
         setTotalPages(Math.max(1, d.totalPages ?? 1));
       })
-      .catch(() => { if (!cancelled) { setItems([]); setTotal(0); setTotalPages(1); } })
+      .catch(() => {
+        if (!cancelled) setLoadError("שגיאת חיבור לשרת");
+      })
       .finally(() => { if (!cancelled) setLoading(false); });
 
     return () => { cancelled = true; };
-  }, [sub, page, search, filterPro, dateFrom, dateTo, reloadKey]);
+  }, [sub, page, search, filterPro, dateFrom, dateTo, reloadKey, router]);
 
   function handleSubChange(s: TrafficSub) { setSub(s); setPage(1); setExpandedId(null); }
 
@@ -292,6 +311,10 @@ export function TrafficTab({ pros, onJobChange }: { pros: Pro[]; onJobChange?: (
 
       {/* Items */}
       <div style={{ display: "flex", flexDirection: "column", gap: 6, opacity: loading ? 0.5 : 1, transition: "opacity 0.15s" }}>
+        {/* שגיאת טעינה — מעל הרשימה הקיימת, שנשארת מוצגת */}
+        {!loading && loadError && (
+          <p role="alert" style={{ textAlign: "center", color: C.error, padding: items.length ? "4px 0 8px" : "32px 0", margin: 0 }}>{loadError}</p>
+        )}
         {sub === "calls" && (items as Call[]).map(c => {
           const open = expandedId === c.id;
           const isWa = c.type === "WHATSAPP";
@@ -404,7 +427,7 @@ export function TrafficTab({ pros, onJobChange }: { pros: Pro[]; onJobChange?: (
           );
         })}
 
-        {!loading && items.length === 0 && (
+        {!loading && !loadError && items.length === 0 && (
           <p style={{ textAlign: "center", color: C.onSurfVar, padding: "32px 0" }}>לא נמצאו רשומות</p>
         )}
       </div>

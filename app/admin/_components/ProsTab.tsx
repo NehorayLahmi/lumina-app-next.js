@@ -34,7 +34,7 @@ export function ProsTab({ pros, onRefresh }: { pros: Pro[]; onRefresh: () => voi
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ message: msgText.trim() }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (res.ok) { setMsgResult("✅ נשלח"); setMsgText(""); }
       else        { setMsgResult(`❌ ${data.message ?? "שגיאה"}`); }
     } catch { setMsgResult("❌ שגיאת חיבור"); }
@@ -56,30 +56,49 @@ export function ProsTab({ pros, onRefresh }: { pros: Pro[]; onRefresh: () => voi
   async function disconnectTelegram(pro: Pro) {
     if (!window.confirm(`לנתק את ${pro.firstName} ${pro.lastName} מהטלגרם? הנציג יפסיק לקבל התראות עד שיתחבר מחדש.`)) return;
     setUnlinkingId(pro.id);
-    const res = await fetch(`/api/admin/pros/${pro.id}/telegram`, { method: "DELETE" });
-    if (!res.ok) {
-      const d = await res.json().catch(() => ({}));
-      window.alert(d.message ?? "שגיאה בניתוק הטלגרם");
+    try {
+      const res = await fetch(`/api/admin/pros/${pro.id}/telegram`, { method: "DELETE" });
+      if (!res.ok) {
+        const d = await res.json().catch(() => ({}));
+        window.alert(d.message ?? "שגיאה בניתוק הטלגרם");
+      }
+    } catch {
+      window.alert("שגיאת חיבור לשרת");
+    } finally {
+      if (msgProId === pro.id) setMsgProId(null);
+      setUnlinkingId(null);
+      onRefresh();
     }
-    if (msgProId === pro.id) setMsgProId(null);
-    setUnlinkingId(null);
-    onRefresh();
   }
 
   async function toggle(pro: Pro) {
     setTogglingId(pro.id);
-    await fetch(`/api/admin/pros/${pro.id}/toggle`, { method: "PATCH" });
-    onRefresh();
-    setTogglingId(null);
+    try {
+      const res = await fetch(`/api/admin/pros/${pro.id}/toggle`, { method: "PATCH" });
+      if (!res.ok) {
+        const d = await res.json().catch(() => ({}));
+        window.alert(d.message ?? "שגיאה בעדכון סטטוס הנציג");
+      }
+    } catch {
+      window.alert("שגיאת חיבור לשרת");
+    } finally {
+      onRefresh();
+      setTogglingId(null);
+    }
   }
 
   async function confirmDelete() {
     if (!deleting) return;
     setDeleteBusy(true); setDeleteErr("");
-    const res = await fetch(`/api/admin/pros/${deleting.id}`, { method: "DELETE" });
-    if (res.ok) { setDeleting(null); onRefresh(); }
-    else { const d = await res.json(); setDeleteErr(d.message ?? "שגיאה"); }
-    setDeleteBusy(false);
+    try {
+      const res = await fetch(`/api/admin/pros/${deleting.id}`, { method: "DELETE" });
+      if (res.ok) { setDeleting(null); onRefresh(); }
+      else { const d = await res.json().catch(() => ({})); setDeleteErr(d.message ?? "שגיאה"); }
+    } catch {
+      setDeleteErr("שגיאת חיבור לשרת");
+    } finally {
+      setDeleteBusy(false);
+    }
   }
 
   return (
