@@ -10,6 +10,7 @@ import { EditProModal } from "./EditProModal";
 import { CreateProModal } from "./CreateProModal";
 import { DeleteConfirm } from "./DeleteConfirm";
 import type { Pro } from "./types";
+import { Icon } from "@/components/icons/Icon";
 
 export function ProsTab({ pros, onRefresh }: { pros: Pro[]; onRefresh: () => void }) {
   const router = useRouter();
@@ -105,7 +106,7 @@ export function ProsTab({ pros, onRefresh }: { pros: Pro[]; onRefresh: () => voi
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
       <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
         <div style={{ position: "relative", flex: 1, minWidth: 200 }}>
-          <span className="material-symbols-outlined" style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", fontSize: 18, color: C.onSurfVar }}>search</span>
+          <Icon name="search" style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", fontSize: 18, color: C.onSurfVar }} />
           <input value={search} onChange={e => setSearch(e.target.value)} placeholder="חיפוש נציג..." style={{ ...adminInput, paddingRight: "2.5rem", height: 40, borderRadius: 12 }} />
         </div>
         <button onClick={() => setCreating(true)} style={{ height: 40, padding: "0 16px", background: `linear-gradient(135deg,#00c46a,${C.tertiary})`, border: "none", borderRadius: 12, color: "#001f28", fontSize: 13, fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap" }}>
@@ -139,7 +140,7 @@ export function ProsTab({ pros, onRefresh }: { pros: Pro[]; onRefresh: () => voi
                 <button onClick={() => setEditing(pro)} style={{ background: "none", border: "none", cursor: "pointer", color: C.onSurfVar, fontSize: 11, fontWeight: 700, padding: "4px 6px" }}>פרטים</button>
                 {pro.telegramChatId && (
                   <button onClick={() => openMsg(pro)} style={{ background: "none", border: "none", cursor: "pointer", padding: "4px 6px" }} title="שלח הודעה בטלגרם">
-                    <span className="material-symbols-outlined" style={{ fontSize: 16, color: msgProId === pro.id ? C.primary : C.onSurfVar, fontVariationSettings: "'FILL' 1" }}>send</span>
+                    <Icon name="send" style={{ fontSize: 16, color: msgProId === pro.id ? C.primary : C.onSurfVar, fontVariationSettings: "'FILL' 1" }} />
                   </button>
                 )}
                 {pro.telegramChatId && (

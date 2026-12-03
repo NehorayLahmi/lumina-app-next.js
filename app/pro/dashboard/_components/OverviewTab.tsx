@@ -9,6 +9,7 @@ import { labelOf, formatDate } from "./helpers";
 import { StatusBadge } from "./StatusBadge";
 import { JobStatusBadge } from "@/components/JobStatusBadge";
 import type { ProData, ActivityItem, Call, Lead } from "./types";
+import { Icon } from "@/components/icons/Icon";
 
 const RANGE_PRESETS = [
   { label: "7 ימים", days: 7 },
@@ -55,7 +56,7 @@ export function OverviewTab({ pro, monthlyLeads, monthlyCalls, billableLeads, bi
           ₪{monthlyTotal.toLocaleString()}
         </h1>
         <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-          <span className="material-symbols-outlined" style={{ fontSize: 14, color: C.tertiary }}>calculate</span>
+          <Icon name="calculate" style={{ fontSize: 14, color: C.tertiary }} />
           <span style={{ color: C.tertiary, fontSize: 12, fontWeight: 700 }}>
             ({billableLeads} + {billableCalls}) × ₪{pro.pricePerLead} · רק עסקאות שנסגרו
           </span>
@@ -65,7 +66,7 @@ export function OverviewTab({ pro, monthlyLeads, monthlyCalls, billableLeads, bi
       {/* Digital Asset Card */}
       <section className="pro-glass pro-fade" style={{ borderRadius: 24, padding: "16px 20px", animationDelay: "0.15s" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
-          <span className="material-symbols-outlined" style={{ color: C.tertiary, fontSize: 18, fontVariationSettings: "'FILL' 1" }}>language</span>
+          <Icon name="language" style={{ color: C.tertiary, fontSize: 18, fontVariationSettings: "'FILL' 1" }} />
           <p style={{ fontSize: 13, fontWeight: 700, color: C.onSurface }}>הנכס הדיגיטלי שלך</p>
         </div>
         <p style={{ fontSize: 12, color: C.onSurfVar, fontFamily: "monospace", background: "rgba(0,218,247,0.07)", borderRadius: 8, padding: "6px 10px", marginBottom: 12, letterSpacing: "0.02em" }}>
@@ -78,14 +79,14 @@ export function OverviewTab({ pro, monthlyLeads, monthlyCalls, billableLeads, bi
             rel="noopener noreferrer"
             style={{ flex: 1, height: 38, display: "flex", alignItems: "center", justifyContent: "center", gap: 5, background: `linear-gradient(135deg,rgba(0,218,247,0.12),rgba(0,218,247,0.06))`, border: `1px solid ${C.tertiary}44`, borderRadius: 10, color: C.tertiary, fontSize: 12, fontWeight: 700, textDecoration: "none" }}
           >
-            <span className="material-symbols-outlined" style={{ fontSize: 14 }}>open_in_new</span>
+            <Icon name="open_in_new" style={{ fontSize: 14 }} />
             צפה באתר  ↗
           </a>
           <a
             href={editHref}
             style={{ flex: 1, height: 38, display: "flex", alignItems: "center", justifyContent: "center", gap: 5, background: "rgba(222,185,244,0.1)", border: `1px solid ${C.primary}44`, borderRadius: 10, color: C.primary, fontSize: 12, fontWeight: 700, textDecoration: "none" }}
           >
-            <span className="material-symbols-outlined" style={{ fontSize: 14 }}>edit_square</span>
+            <Icon name="edit_square" style={{ fontSize: 14 }} />
             ערוך את האתר
           </a>
         </div>
@@ -95,7 +96,7 @@ export function OverviewTab({ pro, monthlyLeads, monthlyCalls, billableLeads, bi
       <section className="pro-fade" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, animationDelay: "0.2s" }}>
         <div className="pro-glass" style={{ borderRadius: 20, padding: 16, display: "flex", flexDirection: "column", justifyContent: "space-between", minHeight: 120 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-            <span className="material-symbols-outlined" style={{ color: C.primary, fontSize: 22 }}>description</span>
+            <Icon name="description" style={{ color: C.primary, fontSize: 22 }} />
             <span style={{ background: "rgba(222,185,244,0.12)", color: C.primary, padding: "1px 8px", borderRadius: 999, fontSize: 10, fontWeight: 700 }}>
               {monthlyLeads} החודש
             </span>
@@ -108,7 +109,7 @@ export function OverviewTab({ pro, monthlyLeads, monthlyCalls, billableLeads, bi
 
         <div className="pro-glass" style={{ borderRadius: 20, padding: 16, display: "flex", flexDirection: "column", justifyContent: "space-between", minHeight: 120 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-            <span className="material-symbols-outlined" style={{ color: C.tertiary, fontSize: 22 }}>call</span>
+            <Icon name="call" style={{ color: C.tertiary, fontSize: 22 }} />
             <span style={{ background: "rgba(0,218,247,0.1)", color: C.tertiary, padding: "1px 8px", borderRadius: 999, fontSize: 10, fontWeight: 700 }}>
               {monthlyCalls} החודש
             </span>
@@ -122,7 +123,7 @@ export function OverviewTab({ pro, monthlyLeads, monthlyCalls, billableLeads, bi
         <div className="pro-glass" style={{ gridColumn: "1 / -1", borderRadius: 20, padding: "14px 16px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
             <div style={{ width: 44, height: 44, borderRadius: 12, background: "rgba(255,172,232,0.1)", border: "1px solid rgba(255,172,232,0.2)", display: "flex", alignItems: "center", justifyContent: "center" }}>
-              <span className="material-symbols-outlined" style={{ color: C.secondary, fontSize: 22 }}>engineering</span>
+              <Icon name="engineering" style={{ color: C.secondary, fontSize: 22 }} />
             </div>
             <div>
               <p style={{ fontFamily: "var(--font-outfit), 'Outfit', sans-serif", fontSize: 16, fontWeight: 700, color: C.onSurface }}>
@@ -214,7 +215,7 @@ export function OverviewTab({ pro, monthlyLeads, monthlyCalls, billableLeads, bi
               <div key={item.id} className="pro-glass" style={{ borderRadius: 16, padding: "12px 14px", display: "flex", alignItems: "center", justifyContent: "space-between", borderRight: `3px solid ${isCall ? C.tertiary : C.secondary}` }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                   <div style={{ width: 36, height: 36, borderRadius: "50%", background: isCall ? "rgba(0,218,247,0.1)" : "rgba(255,172,232,0.1)", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                    <span className="material-symbols-outlined" style={{ fontSize: 18, color: isCall ? C.tertiary : C.secondary }}>{isCall ? "call" : "description"}</span>
+                    <Icon name={isCall ? "call" : "description"} style={{ fontSize: 18, color: isCall ? C.tertiary : C.secondary }} />
                   </div>
                   <div>
                     <p style={{ fontSize: 13, fontWeight: 600, color: C.onSurface }}>

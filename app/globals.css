@@ -214,19 +214,9 @@ body {
   .pwa-page-safe-top  { padding-top: env(safe-area-inset-top); }
 }
 
-.material-symbols-outlined {
-  font-family: 'Material Symbols Outlined';
-  font-weight: normal;
-  font-style: normal;
-  font-size: 24px;
-  line-height: 1;
-  letter-spacing: normal;
-  text-transform: none;
-  display: inline-block;
-  white-space: nowrap;
-  word-wrap: normal;
-  direction: ltr;
-  -webkit-font-feature-settings: 'liga';
-  font-feature-settings: 'liga';
-  -webkit-font-smoothing: antialiased;
+/* אייקון עם אנימציית gradient (גרסת ה-SVG של pro-shimmer): צורת האייקון היא mask על רקע מונפש */
+.icon-shimmer {
+  background: linear-gradient(90deg, #deb9f4, #00daf7, #fface8, #deb9f4);
+  background-size: 200% auto;
+  animation: pro-shimmer 5s linear infinite;
 }

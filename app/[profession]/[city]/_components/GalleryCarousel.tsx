@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import Image from "next/image";
+import { Icon } from "@/components/icons/Icon";
 
 export function GalleryCarousel({ images }: { images: string[] }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -24,7 +25,7 @@ export function GalleryCarousel({ images }: { images: string[] }) {
           onMouseEnter={e => (e.currentTarget.style.background = "rgba(0,242,255,0.1)")}
           onMouseLeave={e => (e.currentTarget.style.background = "transparent")}
         >
-          <span className="material-symbols-outlined" style={{ fontSize: 22 }} aria-hidden="true">chevron_right</span>
+          <Icon name="chevron_right" style={{ fontSize: 22 }} aria-hidden="true" />
         </button>
         <button
           type="button"
@@ -34,7 +35,7 @@ export function GalleryCarousel({ images }: { images: string[] }) {
           onMouseEnter={e => (e.currentTarget.style.background = "rgba(0,242,255,0.1)")}
           onMouseLeave={e => (e.currentTarget.style.background = "transparent")}
         >
-          <span className="material-symbols-outlined" style={{ fontSize: 22 }} aria-hidden="true">chevron_left</span>
+          <Icon name="chevron_left" style={{ fontSize: 22 }} aria-hidden="true" />
         </button>
       </div>
 

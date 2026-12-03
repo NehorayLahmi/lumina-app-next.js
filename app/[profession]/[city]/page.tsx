@@ -8,6 +8,7 @@ import { LeadForm } from "./_components/LeadForm";
 import { GalleryCarousel } from "./_components/GalleryCarousel";
 import { CallButton } from "./_components/CallButton";
 import { WhatsAppButton } from "./_components/WhatsAppButton";
+import { Icon } from "@/components/icons/Icon";
 
 const rubik = Rubik({ subsets: ["latin", "hebrew"], display: "swap" });
 
@@ -156,7 +157,7 @@ export default async function LandingPage({
         padding: "0 24px",
       }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }} aria-label={data.mainTitle}>
-          <span className="material-symbols-outlined" style={{ color: GOLD, fontSize: 28, fontVariationSettings: "'FILL' 1" }} aria-hidden="true">diamond</span>
+          <Icon name="diamond" style={{ color: GOLD, fontSize: 28, fontVariationSettings: "'FILL' 1" }} aria-hidden="true" />
           <span style={{ fontWeight: 800, fontSize: 20, letterSpacing: "-0.03em", color: GOLD }}>{data.mainTitle}</span>
         </div>
         <nav aria-label="ניווט ראשי">
@@ -168,7 +169,7 @@ export default async function LandingPage({
             boxShadow: "0 4px 16px rgba(255,184,0,0.3)",
             transition: "filter 0.2s", whiteSpace: "nowrap",
           }}>
-            <span className="material-symbols-outlined" style={{ fontSize: 16 }} aria-hidden="true">call</span>
+            <Icon name="call" style={{ fontSize: 16 }} aria-hidden="true" />
             התקשר עכשיו
           </CallButton>
         </nav>
@@ -215,7 +216,7 @@ export default async function LandingPage({
                   width: "fit-content", boxShadow: `0 8px 32px ${GOLD_CTR}55`,
                   transition: "filter 0.2s",
                 }}>
-                  <span className="material-symbols-outlined" style={{ fontSize: 24, fontVariationSettings: "'FILL' 1" }} aria-hidden="true">call</span>
+                  <Icon name="call" style={{ fontSize: 24, fontVariationSettings: "'FILL' 1" }} aria-hidden="true" />
                   התקשר עכשיו: {phoneDisplay}
                 </CallButton>
                 <WhatsAppButton phone={data.pro.phone} landingPageId={data.id} ariaLabel="שלח הודעת WhatsApp" style={{
@@ -254,7 +255,7 @@ export default async function LandingPage({
             {trustBadges.map(badge => (
               <div key={badge.icon} style={{ display: "flex", alignItems: "center", gap: 16, justifyContent: "center" }}>
                 <div className="cyber-glass cyber-glow" style={{ width: 48, height: 48, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }} aria-hidden="true">
-                  <span className="material-symbols-outlined" style={{ color: CYAN, fontSize: 22 }}>{badge.icon}</span>
+                  <Icon name={badge.icon} style={{ color: CYAN, fontSize: 22 }} />
                 </div>
                 <div>
                   <p style={{ fontWeight: 700, fontSize: 16, color: ON_SURF, margin: 0 }}>{badge.title}</p>
@@ -291,7 +292,7 @@ export default async function LandingPage({
                   color: GOLD, fontWeight: 700, fontSize: 15, textDecoration: "none",
                   transition: "background 0.2s",
                 }}>
-                  <span className="material-symbols-outlined" style={{ fontSize: 18, fontVariationSettings: "'FILL' 1" }} aria-hidden="true">call</span>
+                  <Icon name="call" style={{ fontSize: 18, fontVariationSettings: "'FILL' 1" }} aria-hidden="true" />
                   התקשר עכשיו
                 </CallButton>
                 <WhatsAppButton phone={data.pro.phone} landingPageId={data.id} ariaLabel="שלח הודעת WhatsApp" style={{
@@ -340,13 +341,13 @@ export default async function LandingPage({
               fontWeight: 800, fontSize: 22, textDecoration: "none",
               boxShadow: `0 8px 40px ${GOLD_CTR}55`,
             }}>
-              <span className="material-symbols-outlined" style={{ fontSize: 26, fontVariationSettings: "'FILL' 1" }} aria-hidden="true">call</span>
+              <Icon name="call" style={{ fontSize: 26, fontVariationSettings: "'FILL' 1" }} aria-hidden="true" />
               התקשר עכשיו: {phoneDisplay}
             </CallButton>
             <ul className="cta-icons" style={{ display: "flex", gap: 48, color: ON_VAR, listStyle: "none", padding: 0, margin: 0 }}>
               {[["bolt", "פנייה מיידית"], ["security", "אחריות מלאה"], ["badge", "מורשה ומוסמך"]].map(([icon, label]) => (
                 <li key={icon} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6 }}>
-                  <span className="material-symbols-outlined" style={{ color: CYAN, fontSize: 24 }} aria-hidden="true">{icon}</span>
+                  <Icon name={icon} style={{ color: CYAN, fontSize: 24 }} aria-hidden="true" />
                   <span style={{ fontSize: 13, fontWeight: 500 }}>{label}</span>
                 </li>
               ))}
@@ -358,7 +359,7 @@ export default async function LandingPage({
         <footer style={{ background: "#15171c", borderTop: "1px solid rgba(255,255,255,0.05)", padding: "48px 24px" }}>
           <div style={{ maxWidth: 900, margin: "0 auto", display: "flex", flexDirection: "column", alignItems: "center", gap: 20, textAlign: "center" }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              <span className="material-symbols-outlined" style={{ color: GOLD, fontVariationSettings: "'FILL' 1", fontSize: 22 }} aria-hidden="true">diamond</span>
+              <Icon name="diamond" style={{ color: GOLD, fontVariationSettings: "'FILL' 1", fontSize: 22 }} aria-hidden="true" />
               <span style={{ fontWeight: 800, fontSize: 18, color: GOLD }}>{data.mainTitle}</span>
             </div>
             <p style={{ fontSize: 14, color: ON_VAR, maxWidth: 420, lineHeight: 1.6 }}>
@@ -382,7 +383,7 @@ export default async function LandingPage({
           fontWeight: 800, fontSize: 16, textDecoration: "none",
           boxShadow: `0 4px 20px ${GOLD_CTR}55`,
         }}>
-          <span className="material-symbols-outlined" style={{ fontSize: 20, fontVariationSettings: "'FILL' 1" }} aria-hidden="true">call</span>
+          <Icon name="call" style={{ fontSize: 20, fontVariationSettings: "'FILL' 1" }} aria-hidden="true" />
           התקשר עכשיו
         </CallButton>
         <WhatsAppButton phone={data.pro.phone} landingPageId={data.id} ariaLabel="שלח הודעת WhatsApp" style={{

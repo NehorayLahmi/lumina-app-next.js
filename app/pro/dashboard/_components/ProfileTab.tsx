@@ -5,6 +5,7 @@ import { CITIES, PROFESSIONS } from "@/lib/options";
 import { C } from "./constants";
 import { labelOf } from "./helpers";
 import type { ProData } from "./types";
+import { Icon } from "@/components/icons/Icon";
 
 interface Props {
   pro: ProData;
@@ -97,7 +98,7 @@ export function ProfileTab({ pro, email, toggling, onToggle, onLogout }: Props) 
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
           {pro.adminLocked && (
-            <span className="material-symbols-outlined" style={{ fontSize: 16, color: "#ffb4ab" }} title="נעול על ידי מנהל">lock</span>
+            <Icon name="lock" style={{ fontSize: 16, color: "#ffb4ab" }} title="נעול על ידי מנהל" />
           )}
           <button onClick={onToggle} disabled={toggling || pro.adminLocked} style={{
             width: 48, height: 26, borderRadius: 999,
@@ -116,7 +117,7 @@ export function ProfileTab({ pro, email, toggling, onToggle, onLogout }: Props) 
       <div className="pro-glass" style={{ borderRadius: 20, overflow: "hidden" }}>
         {fields.map((f, i) => (
           <div key={f.label} style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 18px", borderBottom: i < fields.length - 1 ? `1px solid ${C.outlineVar}22` : "none" }}>
-            <span className="material-symbols-outlined" style={{ fontSize: 18, color: C.primary, flexShrink: 0 }}>{f.icon}</span>
+            <Icon name={f.icon} style={{ fontSize: 18, color: C.primary, flexShrink: 0 }} />
             <div>
               <p style={{ fontSize: 10, color: C.onSurfVar, fontWeight: 600, letterSpacing: "0.05em", textTransform: "uppercase" as const }}>{f.label}</p>
               <p style={{ fontSize: 14, color: C.onSurface, fontWeight: 500 }}>{f.value}</p>
@@ -128,7 +129,7 @@ export function ProfileTab({ pro, email, toggling, onToggle, onLogout }: Props) 
       {/* Telegram connect */}
       <div className="pro-glass" style={{ borderRadius: 20, padding: "16px 18px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: telegramId ? 0 : 12 }}>
-          <span className="material-symbols-outlined" style={{ fontSize: 20, color: telegramId ? C.tertiary : C.onSurfVar, fontVariationSettings: "'FILL' 1" }}>send</span>
+          <Icon name="send" style={{ fontSize: 20, color: telegramId ? C.tertiary : C.onSurfVar, fontVariationSettings: "'FILL' 1" }} />
           <div>
             <p style={{ fontSize: 13, fontWeight: 600, color: C.onSurface, margin: 0 }}>טלגרם</p>
             <p style={{ fontSize: 11, color: telegramId ? C.tertiary : C.onSurfVar, margin: 0 }}>
@@ -141,7 +142,7 @@ export function ProfileTab({ pro, email, toggling, onToggle, onLogout }: Props) 
               disabled={disconnecting}
               style={{ marginRight: "auto", background: "rgba(255,180,171,0.08)", border: "1px solid rgba(255,180,171,0.3)", borderRadius: 10, padding: "6px 12px", color: "#ffb4ab", fontSize: 12, fontWeight: 600, cursor: disconnecting ? "not-allowed" : "pointer", opacity: disconnecting ? 0.6 : 1, display: "flex", alignItems: "center", gap: 4 }}
             >
-              <span className="material-symbols-outlined" style={{ fontSize: 15 }}>link_off</span>
+              <Icon name="link_off" style={{ fontSize: 15 }} />
               {disconnecting ? "מנתק..." : "נתק טלגרם"}
             </button>
           )}
@@ -161,8 +162,8 @@ export function ProfileTab({ pro, email, toggling, onToggle, onLogout }: Props) 
                   /start {code}
                   <span style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", fontSize: 13, fontFamily: "sans-serif" }}>
                     {copied
-                      ? <span className="material-symbols-outlined" style={{ fontSize: 16, color: C.tertiary, fontVariationSettings: "'FILL' 1" }}>check</span>
-                      : <span className="material-symbols-outlined" style={{ fontSize: 16, color: C.onSurfVar }}>content_copy</span>
+                      ? <Icon name="check" style={{ fontSize: 16, color: C.tertiary, fontVariationSettings: "'FILL' 1" }} />
+                      : <Icon name="content_copy" style={{ fontSize: 16, color: C.onSurfVar }} />
                     }
                   </span>
                 </button>
@@ -188,7 +189,7 @@ export function ProfileTab({ pro, email, toggling, onToggle, onLogout }: Props) 
                 disabled={generating}
                 style={{ background: `linear-gradient(135deg, ${C.primary}33, ${C.tertiary}22)`, border: `1px solid ${C.primary}44`, borderRadius: 10, padding: "10px 14px", color: C.onSurface, fontSize: 13, fontWeight: 600, cursor: generating ? "not-allowed" : "pointer", opacity: generating ? 0.6 : 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}
               >
-                <span className="material-symbols-outlined" style={{ fontSize: 17, fontVariationSettings: "'FILL' 1" }}>send</span>
+                <Icon name="send" style={{ fontSize: 17, fontVariationSettings: "'FILL' 1" }} />
                 {generating ? "מכין קישור..." : "חבר טלגרם"}
               </button>
             )}
@@ -204,7 +205,7 @@ export function ProfileTab({ pro, email, toggling, onToggle, onLogout }: Props) 
         onMouseEnter={(e) => { e.currentTarget.style.background = "rgba(255,180,171,0.15)"; }}
         onMouseLeave={(e) => { e.currentTarget.style.background = "rgba(255,180,171,0.08)"; }}
       >
-        <span className="material-symbols-outlined" style={{ fontSize: 18 }}>logout</span>
+        <Icon name="logout" style={{ fontSize: 18 }} />
         התנתקות
       </button>
     </div>

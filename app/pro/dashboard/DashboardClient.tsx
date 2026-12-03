@@ -8,6 +8,7 @@ import { OverviewTab } from "./_components/OverviewTab";
 import { ActivityTab } from "./_components/ActivityTab";
 import { ProfileTab } from "./_components/ProfileTab";
 import type { ProData, ActivityItem, Tab } from "./_components/types";
+import { Icon } from "@/components/icons/Icon";
 
 interface Props {
   email: string;
@@ -110,7 +111,7 @@ export default function DashboardClient({ email, proId }: Props) {
     return (
       <div style={{ minHeight: "100dvh", backgroundColor: C.bg, display: "flex", alignItems: "center", justifyContent: "center" }}>
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 12 }}>
-          <span className="material-symbols-outlined pro-shimmer" style={{ fontSize: 32, fontVariationSettings: "'FILL' 1" }}>diamond</span>
+          <Icon name="diamond" className="pro-shimmer" style={{ fontSize: 32, fontVariationSettings: "'FILL' 1" }} />
           <span style={{ color: C.onSurfVar, fontSize: 13 }}>טוען נתונים...</span>
         </div>
       </div>
@@ -162,12 +163,12 @@ export default function DashboardClient({ email, proId }: Props) {
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "0 20px", height: 60 }}>
         {isAdminView ? (
           <button type="button" onClick={() => router.push("/admin?tab=pros")} style={{ background: "none", border: "none", cursor: "pointer", display: "flex", alignItems: "center", gap: 6, color: C.onSurfVar, fontSize: 13, padding: 0 }}>
-            <span className="material-symbols-outlined" style={{ fontSize: 18 }} aria-hidden="true">arrow_forward</span>
+            <Icon name="arrow_forward" style={{ fontSize: 18 }} aria-hidden="true" />
             חזרה לנציגים
           </button>
         ) : (
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <span className="material-symbols-outlined" style={{ color: C.primary, fontVariationSettings: "'FILL' 1" }} aria-hidden="true">diamond</span>
+            <Icon name="diamond" style={{ color: C.primary, fontVariationSettings: "'FILL' 1" }} aria-hidden="true" />
             <span className="pro-shimmer" style={{ fontFamily: "var(--font-outfit), 'Outfit', sans-serif", fontSize: 20, fontWeight: 700, letterSpacing: "-0.03em" }}>
               LUMINA LEAD
             </span>
@@ -238,9 +239,7 @@ export default function DashboardClient({ email, proId }: Props) {
               filter: active ? `drop-shadow(0 0 6px ${C.tertiary})` : "none",
               transition: "color 0.2s, filter 0.2s",
             }}>
-              <span className="material-symbols-outlined" style={{ fontSize: 24, fontVariationSettings: active ? "'FILL' 1" : "'FILL' 0" }}>
-                {icon}
-              </span>
+              <Icon name={icon} style={{ fontSize: 24, fontVariationSettings: active ? "'FILL' 1" : "'FILL' 0" }} />
               <span style={{ fontSize: 10, fontWeight: 700 }}>{label}</span>
             </button>
           );

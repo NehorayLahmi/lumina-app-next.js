@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { PROFESSIONS, CITIES } from "@/lib/options";
 import { isValidEmail, isValidPhone, isValidName, isValidPassword, PHONE_ERROR } from "@/lib/validate";
+import { Icon } from "@/components/icons/Icon";
 
 const C = {
   bg:           "#15171c",
@@ -37,18 +38,14 @@ function Field({
       <div className="relative group" style={{ transition: "transform 0.15s" }}
            onFocus={(e) => (e.currentTarget.style.transform = "scale(1.01)")}
            onBlur={(e)  => (e.currentTarget.style.transform = "scale(1)")}>
-        <span
-          className="material-symbols-outlined"
+        <Icon name={icon}
           style={{
             position: "absolute", right: 16, top: "50%",
             transform: "translateY(-50%)",
             color: C.outline, fontSize: 22,
             pointerEvents: "none", transition: "color 0.2s",
             zIndex: 1,
-          }}
-        >
-          {icon}
-        </span>
+          }} />
         {children}
       </div>
     </div>
@@ -289,16 +286,12 @@ export default function RegisterPage() {
                     <option key={p.value} value={p.value}>{p.label}</option>
                   ))}
                 </select>
-                <span
-                  className="material-symbols-outlined"
+                <Icon name="expand_more"
                   style={{
                     position: "absolute", left: 16, top: "50%",
                     transform: "translateY(-50%)",
                     color: C.outline, fontSize: 22, pointerEvents: "none",
-                  }}
-                >
-                  expand_more
-                </span>
+                  }} />
               </Field>
 
               {/* עיר פעילות */}
@@ -316,16 +309,12 @@ export default function RegisterPage() {
                     <option key={c.value} value={c.value}>{c.label}</option>
                   ))}
                 </select>
-                <span
-                  className="material-symbols-outlined"
+                <Icon name="expand_more"
                   style={{
                     position: "absolute", left: 16, top: "50%",
                     transform: "translateY(-50%)",
                     color: C.outline, fontSize: 22, pointerEvents: "none",
-                  }}
-                >
-                  expand_more
-                </span>
+                  }} />
               </Field>
 
               {/* סיסמה */}
@@ -356,9 +345,7 @@ export default function RegisterPage() {
                     cursor: "pointer", color: C.outline, padding: 4,
                   }}
                 >
-                  <span className="material-symbols-outlined" style={{ fontSize: 22 }} aria-hidden="true">
-                    {showPass ? "visibility_off" : "visibility"}
-                  </span>
+                  <Icon name={showPass ? "visibility_off" : "visibility"} style={{ fontSize: 22 }} aria-hidden="true" />
                 </button>
               </Field>
 
@@ -389,9 +376,7 @@ export default function RegisterPage() {
                     cursor: "pointer", color: C.outline, padding: 4,
                   }}
                 >
-                  <span className="material-symbols-outlined" style={{ fontSize: 22 }} aria-hidden="true">
-                    {showConf ? "visibility_off" : "visibility"}
-                  </span>
+                  <Icon name={showConf ? "visibility_off" : "visibility"} style={{ fontSize: 22 }} aria-hidden="true" />
                 </button>
               </Field>
 
@@ -461,9 +446,7 @@ export default function RegisterPage() {
             >
               <span>{submitting ? "נרשם..." : "ליצירת חשבון פרימיום"}</span>
               {!submitting && (
-                <span className="material-symbols-outlined" style={{ fontSize: 22 }}>
-                  arrow_back
-                </span>
+                <Icon name="arrow_back" style={{ fontSize: 22 }} />
               )}
             </button>
           </form>

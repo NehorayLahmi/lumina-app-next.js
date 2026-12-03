@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { Icon } from "@/components/icons/Icon";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 interface GalleryItem { url: string; publicId: string; }
@@ -78,7 +79,7 @@ function SectionCard({ title, icon, children }: { title: string; icon: string; c
   return (
     <div style={{ background: C.surface, border: `1px solid ${C.outlineVar}44`, borderRadius: 20, padding: "20px 20px", marginBottom: 16 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 16 }}>
-        <span className="material-symbols-outlined" style={{ color: C.tertiary, fontSize: 20 }}>{icon}</span>
+        <Icon name={icon} style={{ color: C.tertiary, fontSize: 20 }} />
         <span style={{ color: C.onSurface, fontWeight: 700, fontSize: 15 }}>{title}</span>
       </div>
       {children}
@@ -123,7 +124,7 @@ function ImageUploadSlot({ label, imageUrl, uploading, onUpload, onDelete }: {
           <img src={imageUrl} alt={label} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
         ) : (
           <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 8 }}>
-            <span className="material-symbols-outlined" style={{ color: C.outlineVar, fontSize: 36 }}>add_photo_alternate</span>
+            <Icon name="add_photo_alternate" style={{ color: C.outlineVar, fontSize: 36 }} />
             <span style={{ color: C.outlineVar, fontSize: 12 }}>לחץ להעלאת תמונה</span>
           </div>
         )}
@@ -135,8 +136,8 @@ function ImageUploadSlot({ label, imageUrl, uploading, onUpload, onDelete }: {
         )}
         {imageUrl && !uploading && (
           <div style={{ position: "absolute", top: 8, left: 8, display: "flex", gap: 6 }} onClick={(e) => e.stopPropagation()}>
-            <button onClick={() => inputRef.current?.click()} style={actionBtn(C.tertiary)}><span className="material-symbols-outlined" style={{ fontSize: 16 }}>edit</span></button>
-            <button onClick={onDelete} style={actionBtn(C.error)}><span className="material-symbols-outlined" style={{ fontSize: 16 }}>delete</span></button>
+            <button onClick={() => inputRef.current?.click()} style={actionBtn(C.tertiary)}><Icon name="edit" style={{ fontSize: 16 }} /></button>
+            <button onClick={onDelete} style={actionBtn(C.error)}><Icon name="delete" style={{ fontSize: 16 }} /></button>
           </div>
         )}
       </div>
@@ -161,7 +162,7 @@ function GalleryGrid({ items, onAdd, onDelete, addingIdx }: {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={item.url} alt={`gallery-${idx}`} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
           <button onClick={() => onDelete(idx)} style={{ position: "absolute", top: 5, right: 5, width: 28, height: 28, borderRadius: 7, border: "none", background: C.overlay, backdropFilter: "blur(8px)", color: C.error, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
-            <span className="material-symbols-outlined" style={{ fontSize: 15 }}>close</span>
+            <Icon name="close" style={{ fontSize: 15 }} />
           </button>
         </div>
       ))}
@@ -172,7 +173,7 @@ function GalleryGrid({ items, onAdd, onDelete, addingIdx }: {
       )}
       {items.length < 10 && addingIdx === null && (
         <button onClick={() => addRef.current?.click()} style={{ aspectRatio: "1/1", borderRadius: 12, border: `2px dashed ${C.outlineVar}88`, background: `${C.surfaceVar}55`, color: C.outlineVar, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 4, cursor: "pointer" }}>
-          <span className="material-symbols-outlined" style={{ fontSize: 24 }}>add_photo_alternate</span>
+          <Icon name="add_photo_alternate" style={{ fontSize: 24 }} />
           <span style={{ fontSize: 11 }}>{10 - items.length} נותרו</span>
         </button>
       )}
@@ -200,7 +201,7 @@ function PageTabs({ pages, selected, onSelect }: { pages: LandingPage[]; selecte
 function Toast({ msg, type }: { msg: string; type: "success" | "error" }) {
   return (
     <div style={{ position: "fixed", bottom: 96, left: "50%", transform: "translateX(-50%)", background: type === "success" ? "linear-gradient(135deg,#1f3a2e,#0d2b22)" : "linear-gradient(135deg,#3a1f1f,#2b0d0d)", border: `1px solid ${type === "success" ? C.success : C.error}44`, borderRadius: 12, padding: "10px 18px", display: "flex", alignItems: "center", gap: 8, zIndex: 200, boxShadow: "0 8px 30px rgba(0,0,0,0.5)", whiteSpace: "nowrap" }}>
-      <span className="material-symbols-outlined" style={{ fontSize: 18, color: type === "success" ? C.success : C.error }}>{type === "success" ? "check_circle" : "error"}</span>
+      <Icon name={type === "success" ? "check_circle" : "error"} style={{ fontSize: 18, color: type === "success" ? C.success : C.error }} />
       <span style={{ color: C.onSurface, fontSize: 13 }}>{msg}</span>
     </div>
   );
@@ -387,7 +388,7 @@ export default function AdminProEditPage({ proId }: { proId: string }) {
   if (pages.length === 0) {
     return (
       <div dir="rtl" style={{ minHeight: "100svh", background: C.bg, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 16, padding: 32, textAlign: "center" }}>
-        <span className="material-symbols-outlined" style={{ fontSize: 56, color: C.outlineVar }}>web_asset_off</span>
+        <Icon name="web_asset_off" style={{ fontSize: 56, color: C.outlineVar }} />
         <p style={{ color: C.onSurface, fontSize: 17, fontWeight: 700, margin: 0 }}>אין דפי נחיתה לנציג זה</p>
         {pro && <p style={{ color: `${C.onSurface}88`, fontSize: 14, margin: 0 }}>{pro.firstName} {pro.lastName}</p>}
         <button onClick={() => router.push(`/admin/pros/${proId}/dashboard`)} style={{ marginTop: 8, padding: "10px 24px", borderRadius: 12, border: `1px solid ${C.outlineVar}`, background: "transparent", color: C.primary, fontSize: 14, cursor: "pointer" }}>
@@ -415,14 +416,14 @@ export default function AdminProEditPage({ proId }: { proId: string }) {
 
           {/* Back to admin */}
           <button onClick={() => router.push(`/admin/pros/${proId}/dashboard`)} style={{ background: "none", border: "none", color: C.adminAccent, cursor: "pointer", display: "flex", alignItems: "center", gap: 4, fontSize: 13, padding: 0 }}>
-            <span className="material-symbols-outlined" style={{ fontSize: 18 }}>arrow_forward</span>
+            <Icon name="arrow_forward" style={{ fontSize: 18 }} />
             ניהול
           </button>
 
           {/* Title + pro name */}
           <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 2 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-              <span className="material-symbols-outlined" style={{ color: C.adminAccent, fontSize: 16, fontVariationSettings: "'FILL' 1" }}>admin_panel_settings</span>
+              <Icon name="admin_panel_settings" style={{ color: C.adminAccent, fontSize: 16, fontVariationSettings: "'FILL' 1" }} />
               <span style={{ color: C.onSurface, fontWeight: 700, fontSize: 15 }}>עריכת אתר נציג</span>
             </div>
             {pro && (
@@ -439,7 +440,7 @@ export default function AdminProEditPage({ proId }: { proId: string }) {
                 rel="noopener noreferrer"
                 style={{ height: 36, padding: "0 12px", borderRadius: 10, border: `1px solid ${C.tertiary}55`, background: `${C.tertiary}11`, color: C.tertiary, fontSize: 12, fontWeight: 700, display: "flex", alignItems: "center", gap: 5, textDecoration: "none" }}
               >
-                <span className="material-symbols-outlined" style={{ fontSize: 15 }}>open_in_new</span>
+                <Icon name="open_in_new" style={{ fontSize: 15 }} />
                 צפה באתר
               </a>
             )}
@@ -448,7 +449,7 @@ export default function AdminProEditPage({ proId }: { proId: string }) {
               disabled={saving || !selectedId}
               style={{ height: 36, padding: "0 16px", borderRadius: 10, border: "none", background: saving ? C.outlineVar : `linear-gradient(135deg,${C.adminAccent},${C.primary})`, color: "#150830", fontSize: 13, fontWeight: 700, cursor: saving ? "default" : "pointer", display: "flex", alignItems: "center", gap: 6 }}
             >
-              {saving ? <><Spinner />שומר...</> : <><span className="material-symbols-outlined" style={{ fontSize: 16 }}>save</span>שמור</>}
+              {saving ? <><Spinner />שומר...</> : <><Icon name="save" style={{ fontSize: 16 }} />שמור</>}
             </button>
           </div>
         </div>
@@ -456,7 +457,7 @@ export default function AdminProEditPage({ proId }: { proId: string }) {
         {/* Admin badge */}
         <div style={{ padding: "10px 20px 0" }}>
           <div style={{ display: "inline-flex", alignItems: "center", gap: 6, background: `${C.adminAccent}11`, border: `1px solid ${C.adminAccent}33`, borderRadius: 20, padding: "5px 12px" }}>
-            <span className="material-symbols-outlined" style={{ fontSize: 14, color: C.adminAccent, fontVariationSettings: "'FILL' 1" }}>shield</span>
+            <Icon name="shield" style={{ fontSize: 14, color: C.adminAccent, fontVariationSettings: "'FILL' 1" }} />
             <span style={{ color: C.adminAccent, fontSize: 11, fontWeight: 700 }}>מצב עריכת מנהל — שינויים מיידיים</span>
           </div>
         </div>
@@ -472,7 +473,7 @@ export default function AdminProEditPage({ proId }: { proId: string }) {
         {currentPage && (
           <div style={{ padding: "8px 20px 0" }}>
             <div style={{ display: "inline-flex", alignItems: "center", gap: 6, background: C.surfaceVar, border: `1px solid ${C.outlineVar}44`, borderRadius: 20, padding: "5px 12px", marginBottom: 8 }}>
-              <span className="material-symbols-outlined" style={{ fontSize: 14, color: C.tertiary }}>language</span>
+              <Icon name="language" style={{ fontSize: 14, color: C.tertiary }} />
               <span style={{ color: `${C.onSurface}bb`, fontSize: 12 }}>{currentPage.profession} · {currentPage.city}</span>
             </div>
           </div>
@@ -514,7 +515,7 @@ export default function AdminProEditPage({ proId }: { proId: string }) {
                   <img src={form.profileImage} alt="profile" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                 ) : (
                   <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                    <span className="material-symbols-outlined" style={{ color: C.outlineVar, fontSize: 32 }}>add_a_photo</span>
+                    <Icon name="add_a_photo" style={{ color: C.outlineVar, fontSize: 32 }} />
                   </div>
                 )}
                 {profileUploading && (
@@ -555,7 +556,7 @@ export default function AdminProEditPage({ proId }: { proId: string }) {
             >
               {saving
                 ? <><Spinner />שומר שינויים...</>
-                : <><span className="material-symbols-outlined" style={{ fontSize: 20 }}>cloud_upload</span>שמור שינויים</>}
+                : <><Icon name="cloud_upload" style={{ fontSize: 20 }} />שמור שינויים</>}
             </button>
           </div>
         </div>

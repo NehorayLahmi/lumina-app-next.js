@@ -3,6 +3,7 @@ import { getAuthUser } from "@/lib/auth";
 import LogoutButton from "@/components/LogoutButton";
 import AdminClient from "./AdminClient";
 import { C } from "./_components/constants";
+import { Icon } from "@/components/icons/Icon";
 
 export const metadata = { title: "פאנל ניהול מערכת לידים" };
 
@@ -20,10 +21,10 @@ export default async function AdminPage() {
         <div className="pwa-status-spacer" />
         <div style={{ padding: "12px 24px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <span className="material-symbols-outlined" style={{
+          <Icon name="admin_panel_settings" style={{
             fontSize: 22, color: C.primary,
             fontVariationSettings: "'FILL' 1",
-          }}>admin_panel_settings</span>
+          }} />
           <div>
             <h1 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: C.onSurface }}>
               ניהול נתונים

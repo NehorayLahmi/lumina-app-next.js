@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { isValidEmail } from "@/lib/validate";
 import { safeRedirectPath } from "@/lib/safeRedirect";
+import { Icon } from "@/components/icons/Icon";
 
 // ── Color tokens ────────────────────────────────────────────────────────────
 const C = {
@@ -114,7 +115,7 @@ function LoginForm() {
   if (loading) return (
     <div style={{ minHeight: "100dvh", backgroundColor: C.bg, display: "flex", alignItems: "center", justifyContent: "center" }}>
       <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 12 }}>
-        <span className="material-symbols-outlined pro-shimmer" style={{ fontSize: 32, fontVariationSettings: "'FILL' 1" }}>diamond</span>
+        <Icon name="diamond" className="pro-shimmer" style={{ fontSize: 32, fontVariationSettings: "'FILL' 1" }} />
         <span style={{ fontSize: 13 }}>טוען...</span>
       </div>
     </div>
@@ -171,12 +172,8 @@ function LoginForm() {
         <div className="flex flex-col items-center mb-12">
           <div className="w-20 h-20 mb-6 flex items-center justify-center rounded-2xl shadow-2xl lumina-gradient"
                style={{ flexShrink: 0 }} aria-hidden="true">
-            <span
-              className="material-symbols-outlined"
-              style={{ color: C.onPrimary, fontSize: 48, fontVariationSettings: "'FILL' 1" }}
-            >
-              diamond
-            </span>
+            <Icon name="diamond"
+              style={{ color: C.onPrimary, fontSize: 48, fontVariationSettings: "'FILL' 1" }} />
           </div>
           <h1
             className="text-4xl font-bold tracking-tight bg-clip-text"
@@ -234,18 +231,14 @@ function LoginForm() {
                 כתובת אימייל
               </label>
               <div className="relative group">
-                <span
-                  className="material-symbols-outlined"
+                <Icon name="mail"
                   aria-hidden="true"
                   style={{
                     position: "absolute", right: 16, top: "50%",
                     transform: "translateY(-50%)",
                     color: C.onSurfaceVar, fontSize: 22,
                     pointerEvents: "none", transition: "color 0.2s",
-                  }}
-                >
-                  mail
-                </span>
+                  }} />
                 <input
                   id="login-email"
                   className="lumina-input"
@@ -282,18 +275,14 @@ function LoginForm() {
                 </Link>
               </div>
               <div className="relative group">
-                <span
-                  className="material-symbols-outlined"
+                <Icon name="lock"
                   aria-hidden="true"
                   style={{
                     position: "absolute", right: 16, top: "50%",
                     transform: "translateY(-50%)",
                     color: C.onSurfaceVar, fontSize: 22,
                     pointerEvents: "none",
-                  }}
-                >
-                  lock
-                </span>
+                  }} />
                 <input
                   id="login-password"
                   className="lumina-input"
@@ -318,9 +307,7 @@ function LoginForm() {
                     color: C.onSurfaceVar, padding: 4,
                   }}
                 >
-                  <span className="material-symbols-outlined" style={{ fontSize: 22 }} aria-hidden="true">
-                    {showPass ? "visibility_off" : "visibility"}
-                  </span>
+                  <Icon name={showPass ? "visibility_off" : "visibility"} style={{ fontSize: 22 }} aria-hidden="true" />
                 </button>
               </div>
             </div>
@@ -376,9 +363,7 @@ function LoginForm() {
             >
               <span>{submitting ? "מתחבר..." : "התחברות"}</span>
               {!submitting && (
-                <span className="material-symbols-outlined" style={{ fontSize: 22 }} aria-hidden="true">
-                  arrow_back
-                </span>
+                <Icon name="arrow_back" style={{ fontSize: 22 }} aria-hidden="true" />
               )}
             </button>
 

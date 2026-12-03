@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { C, adminInput } from "./constants";
 import { countsInRange, labelsInRange, trendPath, presetRange, clampRange } from "@/lib/trendChart";
 import type { Stats, Lead, Call } from "./types";
+import { Icon } from "@/components/icons/Icon";
 
 const RANGE_PRESETS = [
   { label: "7 ימים", days: 7 },
@@ -96,7 +97,7 @@ export function OverviewTab({ stats, leads, calls }: { stats: Stats | null; lead
           ₪{stats.totalRevenue.toLocaleString()}
         </h1>
         <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-          <span className="material-symbols-outlined" style={{ fontSize: 14, color: C.tertiary }}>trending_up</span>
+          <Icon name="trending_up" style={{ fontSize: 14, color: C.tertiary }} />
           <span style={{ color: C.tertiary, fontSize: 12, fontWeight: 700 }}>מכלל הנציגים · רק עסקאות שנסגרו</span>
         </div>
       </section>
@@ -105,7 +106,7 @@ export function OverviewTab({ stats, leads, calls }: { stats: Stats | null; lead
       <section style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
         {cards.map((card) => (
           <div key={card.label} className="pro-glass" style={{ borderRadius: 20, padding: 16, display: "flex", flexDirection: "column", gap: 8 }}>
-            <span className="material-symbols-outlined" style={{ fontSize: 22, color: card.color }}>{card.icon}</span>
+            <Icon name={card.icon} style={{ fontSize: 22, color: card.color }} />
             <p style={{ fontFamily: "var(--font-outfit),'Outfit',sans-serif", fontSize: 24, fontWeight: 700, color: C.onSurface }}>{card.value}</p>
             <p style={{ fontSize: 12, color: C.onSurfVar }}>{card.label}</p>
           </div>
@@ -115,7 +116,7 @@ export function OverviewTab({ stats, leads, calls }: { stats: Stats | null; lead
       {/* Telegram settings */}
       <section className="pro-glass" style={{ borderRadius: 20, padding: "14px 18px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <span className="material-symbols-outlined" style={{ fontSize: 20, color: adminNotifyAll ? C.tertiary : C.onSurfVar, fontVariationSettings: "'FILL' 1" }}>send</span>
+          <Icon name="send" style={{ fontSize: 20, color: adminNotifyAll ? C.tertiary : C.onSurfVar, fontVariationSettings: "'FILL' 1" }} />
           <div>
             <p style={{ fontSize: 13, fontWeight: 600, color: C.onSurface, margin: 0 }}>קבלת עדכונים מכל נציג</p>
             <p style={{ fontSize: 11, color: adminNotifyAll ? C.tertiary : C.onSurfVar, margin: 0 }}>
@@ -142,10 +143,10 @@ export function OverviewTab({ stats, leads, calls }: { stats: Stats | null; lead
       <section className="pro-glass" style={{ borderRadius: 20, padding: "14px 18px" }}>
         <button onClick={() => { setBroadcastOpen(o => !o); setBroadcastResult(""); }} style={{ width: "100%", background: "none", border: "none", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "space-between", padding: 0 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <span className="material-symbols-outlined" style={{ fontSize: 20, color: C.primary, fontVariationSettings: "'FILL' 1" }}>campaign</span>
+            <Icon name="campaign" style={{ fontSize: 20, color: C.primary, fontVariationSettings: "'FILL' 1" }} />
             <span style={{ fontSize: 13, fontWeight: 600, color: C.onSurface }}>שלח הודעה לכל הנציגים</span>
           </div>
-          <span className="material-symbols-outlined" style={{ fontSize: 18, color: C.onSurfVar, transition: "transform 0.2s", transform: broadcastOpen ? "rotate(180deg)" : "none" }}>expand_more</span>
+          <Icon name="expand_more" style={{ fontSize: 18, color: C.onSurfVar, transition: "transform 0.2s", transform: broadcastOpen ? "rotate(180deg)" : "none" }} />
         </button>
         {broadcastOpen && (
           <div style={{ marginTop: 12, display: "flex", flexDirection: "column", gap: 8 }}>

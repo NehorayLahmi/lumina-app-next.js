@@ -9,6 +9,7 @@ import { ProsTab } from "./_components/ProsTab";
 import { PagesTab } from "./_components/PagesTab";
 import { TrafficTab } from "./_components/TrafficTab";
 import type { Stats, Pro, LandingPage, Call, Lead, Tab } from "./_components/types";
+import { Icon } from "@/components/icons/Icon";
 
 const VALID_TABS: Tab[] = ["overview", "pros", "pages", "traffic"];
 
@@ -96,7 +97,7 @@ export default function AdminClient() {
   if (loading) return (
     <div style={{ minHeight: "60vh", display: "flex", alignItems: "center", justifyContent: "center" }}>
       <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 12 }}>
-        <span className="material-symbols-outlined pro-shimmer" style={{ fontSize: 32, fontVariationSettings: "'FILL' 1" }}>diamond</span>
+        <Icon name="diamond" className="pro-shimmer" style={{ fontSize: 32, fontVariationSettings: "'FILL' 1" }} />
         <span style={{ color: C.onSurfVar, fontSize: 13 }}>טוען נתונים...</span>
       </div>
     </div>
@@ -119,7 +120,7 @@ export default function AdminClient() {
                 fontWeight: active ? 700 : 500, fontSize: 13, transition: "all 0.2s",
                 filter: active ? `drop-shadow(0 0 6px ${C.tertiary})` : "none",
               }}>
-                <span className="material-symbols-outlined" style={{ fontSize: 16, fontVariationSettings: active ? "'FILL' 1" : "'FILL' 0" }}>{icon}</span>
+                <Icon name={icon} style={{ fontSize: 16, fontVariationSettings: active ? "'FILL' 1" : "'FILL' 0" }} />
                 {label}
               </button>
             );

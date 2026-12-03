@@ -7,6 +7,7 @@ import { C, adminInput } from "./constants";
 import { labelOf } from "./helpers";
 import { AssignPageModal } from "./AssignPageModal";
 import type { LandingPage, Pro } from "./types";
+import { Icon } from "@/components/icons/Icon";
 
 export function PagesTab({ pages: initPages, pros }: { pages: LandingPage[]; pros: Pro[] }) {
   const router = useRouter();
@@ -74,14 +75,14 @@ export function PagesTab({ pages: initPages, pros }: { pages: LandingPage[]; pro
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
       <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
         <div style={{ position: "relative", flex: 1 }}>
-          <span className="material-symbols-outlined" style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", fontSize: 18, color: C.onSurfVar }}>search</span>
+          <Icon name="search" style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", fontSize: 18, color: C.onSurfVar }} />
           <input value={search} onChange={e => setSearch(e.target.value)} placeholder="חיפוש דפי נחיתה..." style={{ ...adminInput, paddingRight: "2.5rem", height: 40, borderRadius: 12 }} />
         </div>
         <button
           onClick={() => router.push("/admin/landing-pages/new")}
           style={{ flexShrink: 0, height: 40, padding: "0 16px", borderRadius: 12, border: "none", background: `linear-gradient(135deg,${C.secondary},${C.primary})`, color: "#150830", fontSize: 13, fontWeight: 700, cursor: "pointer", display: "flex", alignItems: "center", gap: 6, whiteSpace: "nowrap" }}
         >
-          <span className="material-symbols-outlined" style={{ fontSize: 16 }}>add</span>
+          <Icon name="add" style={{ fontSize: 16 }} />
           הוסף דף
         </button>
       </div>
@@ -108,11 +109,11 @@ export function PagesTab({ pages: initPages, pros }: { pages: LandingPage[]; pro
                     {labelOf(CITIES, page.city)} · {labelOf(PROFESSIONS, page.profession)}
                   </p>
                   <p style={{ fontSize: 11, color: C.primary, margin: "2px 0 0", display: "flex", alignItems: "center", gap: 3 }}>
-                    <span className="material-symbols-outlined" style={{ fontSize: 12 }}>engineering</span>
+                    <Icon name="engineering" style={{ fontSize: 12 }} />
                     {page.pro.firstName} {page.pro.lastName}
                   </p>
                 </div>
-                <span className="material-symbols-outlined" style={{ fontSize: 18, color: C.onSurfVar, transition: "transform 0.2s", transform: open ? "rotate(180deg)" : "none", flexShrink: 0 }}>expand_more</span>
+                <Icon name="expand_more" style={{ fontSize: 18, color: C.onSurfVar, transition: "transform 0.2s", transform: open ? "rotate(180deg)" : "none", flexShrink: 0 }} />
               </div>
 
               {/* Expanded actions */}
@@ -128,21 +129,21 @@ export function PagesTab({ pages: initPages, pros }: { pages: LandingPage[]; pro
                     onClick={e => e.stopPropagation()}
                     style={{ display: "inline-flex", alignItems: "center", gap: 4, height: 34, padding: "0 12px", borderRadius: 9, border: `1px solid ${C.tertiary}44`, background: `${C.tertiary}0e`, color: C.tertiary, fontSize: 12, fontWeight: 700, textDecoration: "none" }}
                   >
-                    <span className="material-symbols-outlined" style={{ fontSize: 14 }}>open_in_new</span>
+                    <Icon name="open_in_new" style={{ fontSize: 14 }} />
                     צפה באתר
                   </a>
                   <button
                     onClick={e => { e.stopPropagation(); router.push(`/admin/pros/${page.pro.id}/edit`); }}
                     style={{ display: "inline-flex", alignItems: "center", gap: 4, height: 34, padding: "0 12px", borderRadius: 9, border: `1px solid ${C.primary}44`, background: `${C.primary}0e`, color: C.primary, fontSize: 12, fontWeight: 700, cursor: "pointer" }}
                   >
-                    <span className="material-symbols-outlined" style={{ fontSize: 14 }}>edit_square</span>
+                    <Icon name="edit_square" style={{ fontSize: 14 }} />
                     ערוך אתר
                   </button>
                   <button
                     onClick={e => { e.stopPropagation(); setAssigning(page); }}
                     style={{ display: "inline-flex", alignItems: "center", gap: 4, height: 34, padding: "0 12px", borderRadius: 9, border: `1px solid ${C.outlineVar}44`, background: C.surfHigh, color: C.onSurfVar, fontSize: 12, fontWeight: 700, cursor: "pointer" }}
                   >
-                    <span className="material-symbols-outlined" style={{ fontSize: 14 }}>swap_horiz</span>
+                    <Icon name="swap_horiz" style={{ fontSize: 14 }} />
                     שייך נציג
                   </button>
                   <button
@@ -150,14 +151,14 @@ export function PagesTab({ pages: initPages, pros }: { pages: LandingPage[]; pro
                     disabled={toggling === page.id}
                     style={{ display: "inline-flex", alignItems: "center", gap: 4, height: 34, padding: "0 12px", borderRadius: 9, border: `1px solid rgba(255,184,0,0.35)`, background: page.isDraft ? "rgba(255,184,0,0.15)" : "rgba(255,184,0,0.06)", color: "#ffb800", fontSize: 12, fontWeight: 700, cursor: toggling === page.id ? "not-allowed" : "pointer", opacity: toggling === page.id ? 0.6 : 1 }}
                   >
-                    <span className="material-symbols-outlined" style={{ fontSize: 14 }}>{page.isDraft ? "visibility" : "visibility_off"}</span>
+                    <Icon name={page.isDraft ? "visibility" : "visibility_off"} style={{ fontSize: 14 }} />
                     {toggling === page.id ? "..." : page.isDraft ? "פרסם" : "הסתר"}
                   </button>
                   <button
                     onClick={e => { e.stopPropagation(); setDeleteConfirm(page); }}
                     style={{ display: "inline-flex", alignItems: "center", gap: 4, height: 34, padding: "0 12px", borderRadius: 9, border: `1px solid ${C.error}44`, background: `${C.error}0e`, color: C.error, fontSize: 12, fontWeight: 700, cursor: "pointer", marginRight: "auto" }}
                   >
-                    <span className="material-symbols-outlined" style={{ fontSize: 14 }}>delete</span>
+                    <Icon name="delete" style={{ fontSize: 14 }} />
                   </button>
                 </div>
               )}
@@ -176,7 +177,7 @@ export function PagesTab({ pages: initPages, pros }: { pages: LandingPage[]; pro
       {deleteConfirm && (
         <div style={{ position: "fixed", inset: 0, zIndex: 100, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(0,0,0,0.6)", backdropFilter: "blur(4px)", padding: 24 }}>
           <div className="pro-glass" style={{ borderRadius: 20, padding: "28px 24px", maxWidth: 380, width: "100%", textAlign: "center" }}>
-            <span className="material-symbols-outlined" style={{ fontSize: 40, color: C.error, fontVariationSettings: "'FILL' 1" }}>delete_forever</span>
+            <Icon name="delete_forever" style={{ fontSize: 40, color: C.error, fontVariationSettings: "'FILL' 1" }} />
             <p style={{ fontSize: 16, fontWeight: 700, color: C.onSurface, margin: "12px 0 6px" }}>מחיקת דף נחיתה</p>
             <p style={{ fontSize: 13, color: C.onSurfVar, marginBottom: 24 }}>
               האם למחוק את <b style={{ color: C.onSurface }}>{deleteConfirm.mainTitle}</b>?<br />פעולה זו אינה ניתנת לביטול.

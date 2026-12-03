@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { isValidName, isValidPhone } from "@/lib/validate";
+import { Icon } from "@/components/icons/Icon";
 
 interface Props {
   profession: string;
@@ -64,7 +65,7 @@ export function LeadForm({ profession, city, proName }: Props) {
         style={{ borderRadius: 28, padding: "48px 32px", textAlign: "center" }}
       >
         <div style={{ width: 64, height: 64, borderRadius: "50%", background: "rgba(0,242,255,0.15)", border: "1px solid rgba(0,242,255,0.4)", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 20px" }}>
-          <span className="material-symbols-outlined" style={{ fontSize: 30, color: "#00f2ff", fontVariationSettings: "'FILL' 1" }} aria-hidden="true">check_circle</span>
+          <Icon name="check_circle" style={{ fontSize: 30, color: "#00f2ff", fontVariationSettings: "'FILL' 1" }} aria-hidden="true" />
         </div>
         <h3 style={{ fontSize: 22, fontWeight: 700, color: "#e2e2e7", marginBottom: 8 }}>הפרטים נשלחו בהצלחה!</h3>
         <p style={{ fontSize: 14, color: "#b4b5b5" }}>{proName} יחזור אליך בהקדם.</p>

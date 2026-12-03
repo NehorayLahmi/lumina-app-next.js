@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { Icon } from "@/components/icons/Icon";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 interface GalleryItem {
@@ -99,12 +100,8 @@ function SectionCard({
           marginBottom: 16,
         }}
       >
-        <span
-          className="material-symbols-outlined"
-          style={{ color: C.tertiary, fontSize: 20 }}
-        >
-          {icon}
-        </span>
+        <Icon name={icon}
+          style={{ color: C.tertiary, fontSize: 20 }} />
         <span
           style={{
             color: C.onSurface,
@@ -249,12 +246,8 @@ function ImageUploadSlot({
               gap: 8,
             }}
           >
-            <span
-              className="material-symbols-outlined"
-              style={{ color: C.outlineVar, fontSize: 36 }}
-            >
-              add_photo_alternate
-            </span>
+            <Icon name="add_photo_alternate"
+              style={{ color: C.outlineVar, fontSize: 36 }} />
             <span style={{ color: C.outlineVar, fontSize: 12 }}>
               לחץ להעלאת תמונה
             </span>
@@ -305,18 +298,14 @@ function ImageUploadSlot({
               title="שנה תמונה"
               style={actionBtn(C.tertiary)}
             >
-              <span className="material-symbols-outlined" style={{ fontSize: 16 }}>
-                edit
-              </span>
+              <Icon name="edit" style={{ fontSize: 16 }} />
             </button>
             <button
               onClick={onDelete}
               title="מחק תמונה"
               style={actionBtn(C.error)}
             >
-              <span className="material-symbols-outlined" style={{ fontSize: 16 }}>
-                delete
-              </span>
+              <Icon name="delete" style={{ fontSize: 16 }} />
             </button>
           </div>
         )}
@@ -411,9 +400,7 @@ function GalleryGrid({
               cursor: "pointer",
             }}
           >
-            <span className="material-symbols-outlined" style={{ fontSize: 15 }}>
-              close
-            </span>
+            <Icon name="close" style={{ fontSize: 15 }} />
           </button>
         </div>
       ))}
@@ -462,9 +449,7 @@ function GalleryGrid({
             cursor: "pointer",
           }}
         >
-          <span className="material-symbols-outlined" style={{ fontSize: 24 }}>
-            add_photo_alternate
-          </span>
+          <Icon name="add_photo_alternate" style={{ fontSize: 24 }} />
           <span style={{ fontSize: 11 }}>{10 - items.length} נותרו</span>
         </button>
       )}
@@ -508,15 +493,11 @@ function Toast({ msg, type }: { msg: string; type: "success" | "error" }) {
         whiteSpace: "nowrap",
       }}
     >
-      <span
-        className="material-symbols-outlined"
+      <Icon name={type === "success" ? "check_circle" : "error"}
         style={{
           fontSize: 18,
           color: type === "success" ? C.success : C.error,
-        }}
-      >
-        {type === "success" ? "check_circle" : "error"}
-      </span>
+        }} />
       <span style={{ color: C.onSurface, fontSize: 13 }}>{msg}</span>
     </div>
   );
@@ -805,12 +786,8 @@ export default function ProEditPage() {
           textAlign: "center",
         }}
       >
-        <span
-          className="material-symbols-outlined"
-          style={{ fontSize: 56, color: C.outlineVar }}
-        >
-          web_asset_off
-        </span>
+        <Icon name="web_asset_off"
+          style={{ fontSize: 56, color: C.outlineVar }} />
         <p style={{ color: C.onSurface, fontSize: 17, fontWeight: 700, margin: 0 }}>
           אין דפי נחיתה
         </p>
@@ -878,19 +855,13 @@ export default function ProEditPage() {
               padding: 0,
             }}
           >
-            <span className="material-symbols-outlined" style={{ fontSize: 18 }}>
-              arrow_forward
-            </span>
+            <Icon name="arrow_forward" style={{ fontSize: 18 }} />
             דשבורד
           </button>
 
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <span
-              className="material-symbols-outlined"
-              style={{ color: C.tertiary, fontSize: 18 }}
-            >
-              edit_square
-            </span>
+            <Icon name="edit_square"
+              style={{ color: C.tertiary, fontSize: 18 }} />
             <span
               style={{ color: C.onSurface, fontWeight: 700, fontSize: 16 }}
             >
@@ -923,7 +894,7 @@ export default function ProEditPage() {
                     textDecoration: "none",
                   }}
                 >
-                  <span className="material-symbols-outlined" style={{ fontSize: 15 }}>open_in_new</span>
+                  <Icon name="open_in_new" style={{ fontSize: 15 }} />
                   צפה באתר
                 </a>
               );
@@ -966,12 +937,8 @@ export default function ProEditPage() {
                 </>
               ) : (
                 <>
-                  <span
-                    className="material-symbols-outlined"
-                    style={{ fontSize: 16 }}
-                  >
-                    save
-                  </span>
+                  <Icon name="save"
+                    style={{ fontSize: 16 }} />
                   שמור
                 </>
               )}
@@ -1012,12 +979,8 @@ export default function ProEditPage() {
                     marginBottom: 8,
                   }}
                 >
-                  <span
-                    className="material-symbols-outlined"
-                    style={{ fontSize: 14, color: C.tertiary }}
-                  >
-                    language
-                  </span>
+                  <Icon name="language"
+                    style={{ fontSize: 14, color: C.tertiary }} />
                   <span style={{ color: `${C.onSurface}bb`, fontSize: 12 }}>
                     {p.profession} · {p.city}
                   </span>
@@ -1111,12 +1074,8 @@ export default function ProEditPage() {
                       justifyContent: "center",
                     }}
                   >
-                    <span
-                      className="material-symbols-outlined"
-                      style={{ color: C.outlineVar, fontSize: 32 }}
-                    >
-                      add_a_photo
-                    </span>
+                    <Icon name="add_a_photo"
+                      style={{ color: C.outlineVar, fontSize: 32 }} />
                   </div>
                 )}
                 {profileUploading && (
@@ -1279,12 +1238,8 @@ export default function ProEditPage() {
                 </>
               ) : (
                 <>
-                  <span
-                    className="material-symbols-outlined"
-                    style={{ fontSize: 20 }}
-                  >
-                    cloud_upload
-                  </span>
+                  <Icon name="cloud_upload"
+                    style={{ fontSize: 20 }} />
                   שמור שינויים
                 </>
               )}
@@ -1316,12 +1271,8 @@ export default function ProEditPage() {
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <span
-              className="material-symbols-outlined"
-              style={{ fontSize: 20, color: C.success, fontVariationSettings: "'FILL' 1" }}
-            >
-              check_circle
-            </span>
+            <Icon name="check_circle"
+              style={{ fontSize: 20, color: C.success, fontVariationSettings: "'FILL' 1" }} />
             <span style={{ color: C.onSurface, fontSize: 14, fontWeight: 700 }}>
               השינויים נשמרו בהצלחה!
             </span>
@@ -1344,7 +1295,7 @@ export default function ProEditPage() {
               border: `1px solid ${C.tertiary}33`,
             }}
           >
-            <span className="material-symbols-outlined" style={{ fontSize: 15 }}>open_in_new</span>
+            <Icon name="open_in_new" style={{ fontSize: 15 }} />
             לחץ כאן לצפייה באתר המעודכן שלך ↗
           </a>
         </div>

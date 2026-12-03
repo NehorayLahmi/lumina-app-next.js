@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { C } from "./constants";
+import { Icon } from "@/components/icons/Icon";
 
 export function AudioPlayer({ url }: { url: string }) {
   const audioRef = useRef<HTMLAudioElement>(null);
@@ -31,9 +32,7 @@ export function AudioPlayer({ url }: { url: string }) {
         background: C.tertiary, border: "none", cursor: "pointer",
         display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
       }}>
-        <span className="material-symbols-outlined" style={{ fontSize: 14, color: C.onPrimary, fontVariationSettings: "'FILL' 1" }}>
-          {playing ? "pause" : "play_arrow"}
-        </span>
+        <Icon name={playing ? "pause" : "play_arrow"} style={{ fontSize: 14, color: C.onPrimary, fontVariationSettings: "'FILL' 1" }} />
       </button>
       <div style={{ width: 60, height: 3, background: "rgba(255,255,255,0.1)", borderRadius: 99, overflow: "hidden" }}>
         <div style={{ height: "100%", width: `${progress}%`, background: C.tertiary, borderRadius: 99, transition: "width 0.2s" }} />

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
+import { Icon } from "@/components/icons/Icon";
 
 export default function LogoutButton() {
   const router = useRouter();
@@ -29,7 +30,7 @@ export default function LogoutButton() {
       title="התנתק"
       className="text-gray-400 hover:text-red-500 border border-gray-700 hover:border-red-500 p-1.5 rounded-4xl transition-colors flex items-center justify-center"
     >
-      <span className="material-symbols-outlined" style={{ fontSize: 18 }}>logout</span>
+      <Icon name="logout" style={{ fontSize: 18 }} />
     </button>
   );
 }

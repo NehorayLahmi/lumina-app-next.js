@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Icon } from "@/components/icons/Icon";
 
 // סטטוס "האם נסגרה עסקה" של ליד / שיחה — מתעדכן מכפתורי ההודעה בטלגרם או מהאפליקציה
 const JOB_STATUS = {
@@ -28,7 +29,7 @@ export function JobStatusBadge({ jobClosed }: { jobClosed: boolean | null | unde
         background: `${s.color}1f`, color: s.color, whiteSpace: "nowrap",
       }}
     >
-      <span className="material-symbols-outlined" style={{ fontSize: 13 }}>{s.icon}</span>
+      <Icon name={s.icon} style={{ fontSize: 13 }} />
       {s.label}
     </span>
   );
@@ -90,9 +91,7 @@ export function JobStatusToggle({ kind, id, jobClosed, apiBase, onChange }: {
           opacity: busy ? 0.6 : 1, transition: "all 0.15s",
         }}
       >
-        <span className="material-symbols-outlined" style={{ fontSize: 15 }}>
-          {active ? "check_box" : "check_box_outline_blank"}
-        </span>
+        <Icon name={active ? "check_box" : "check_box_outline_blank"} style={{ fontSize: 15 }} />
         {value ? "נסגרה עסקה" : "לא נסגרה"}
       </button>
     );

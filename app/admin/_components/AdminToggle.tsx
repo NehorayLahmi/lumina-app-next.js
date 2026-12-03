@@ -1,6 +1,7 @@
 "use client";
 
 import { C } from "./constants";
+import { Icon } from "@/components/icons/Icon";
 
 export function AdminToggle({ on, locked, loading, onToggle }: {
   on: boolean; locked: boolean; loading: boolean; onToggle: () => void;
@@ -8,9 +9,7 @@ export function AdminToggle({ on, locked, loading, onToggle }: {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
       {locked && (
-        <span className="material-symbols-outlined" style={{ fontSize: 14, color: C.error }} title="נעול על ידי מנהל">
-          lock
-        </span>
+        <Icon name="lock" style={{ fontSize: 14, color: C.error }} title="נעול על ידי מנהל" />
       )}
       <button
         onClick={onToggle}
