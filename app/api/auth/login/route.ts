@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { BACKEND_URL } from "@/lib/config";
-import { backendFetch, connectionErrorResponse, readJsonSafe, SERVER_ERROR_MESSAGE } from "@/lib/backend";
+import { backendFetch, connectionErrorResponse, readJsonSafe } from "@/lib/backend";
+import { sessionResponse } from "@/lib/session";
 
 export async function POST(req: NextRequest) {
   let body: { email?: string; password?: string };
@@ -38,23 +39,6 @@ export async function POST(req: NextRequest) {
       { status: backendRes.status }
     );
   }
-  // תשובת הצלחה בלי טוקן — לא שומרים עוגייה ריקה
-  if (typeof data.token !== "string" || !data.token) {
-    return NextResponse.json({ message: SERVER_ERROR_MESSAGE }, { status: 502 });
-  }
 
-  const response = NextResponse.json({
-    message: "התחברות בוצעה בהצלחה",
-    user: data.user,
-  });
-
-  response.cookies.set("auth_token", data.token, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "strict",
-    maxAge: 60 * 60 * 24 * 7, // 7 days
-    path: "/",
-  });
-
-  return response;
+  return sessionResponse(data);
 }

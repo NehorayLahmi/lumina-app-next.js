@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { CITIES, PROFESSIONS } from "@/lib/options";
 import { C, adminInput } from "./constants";
-import { labelOf } from "./helpers";
+import { labelOf, needsCompletion } from "./helpers";
 import { AdminToggle } from "./AdminToggle";
 import { EditProModal } from "./EditProModal";
 import { CreateProModal } from "./CreateProModal";
@@ -50,8 +50,12 @@ export function ProsTab({ pros, onRefresh }: { pros: Pro[]; onRefresh: () => voi
   const filtered = pros.filter(p => {
     const q = search.toLowerCase();
     return `${p.firstName} ${p.lastName} ${p.user.email} ${p.phone}`.toLowerCase().includes(q) ||
-      labelOf(CITIES, p.city).includes(q) || labelOf(PROFESSIONS, p.profession).includes(q);
-  });
+      labelOf(CITIES, p.city).includes(q) || labelOf(PROFESSIONS, p.profession).includes(q) ||
+      (needsCompletion(p) && "השלם פרטים".includes(q));
+  })
+    // נציגים שממתינים להשלמת פרטים — ראשונים (הסינון יציב, הסדר הקיים נשמר בתוך כל קבוצה)
+    .sort((a, b) => Number(needsCompletion(b)) - Number(needsCompletion(a)));
+  const pendingCount = pros.filter(needsCompletion).length;
 
   const [unlinkingId, setUnlinkingId] = useState<string | null>(null);
   async function disconnectTelegram(pro: Pro) {
@@ -114,9 +118,16 @@ export function ProsTab({ pros, onRefresh }: { pros: Pro[]; onRefresh: () => voi
         </button>
       </div>
 
+      {pendingCount > 0 && (
+        <div role="status" style={{ display: "flex", alignItems: "center", gap: 8, background: "rgba(255,184,0,0.08)", border: "1px solid rgba(255,184,0,0.3)", borderRadius: 12, padding: "8px 12px", color: "#ffb800", fontSize: 13, fontWeight: 600 }}>
+          <Icon name="warning" style={{ fontSize: 18 }} />
+          {pendingCount === 1 ? "נציג אחד ממתין" : `${pendingCount} נציגים ממתינים`} להגדרת עיר ותחום התמחות
+        </div>
+      )}
+
       <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         {filtered.map(pro => (
-          <div key={pro.id} className="pro-glass" style={{ borderRadius: 16, padding: "12px 16px", borderRight: `3px solid ${pro.adminLocked ? C.error : pro.isActive ? C.tertiary : C.outlineVar}` }}>
+          <div key={pro.id} className="pro-glass" style={{ borderRadius: 16, padding: "12px 16px", borderRight: `3px solid ${needsCompletion(pro) ? "#ffb800" : pro.adminLocked ? C.error : pro.isActive ? C.tertiary : C.outlineVar}` }}>
             <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 8 }}>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
@@ -125,6 +136,16 @@ export function ProsTab({ pros, onRefresh }: { pros: Pro[]; onRefresh: () => voi
                   </span>
                   {pro.adminLocked && (
                     <span style={{ fontSize: 10, fontWeight: 700, padding: "1px 7px", borderRadius: 999, background: `${C.error}22`, color: C.error }}>נעול</span>
+                  )}
+                  {needsCompletion(pro) && (
+                    <button
+                      onClick={() => setEditing(pro)}
+                      title="הגדרת עיר ותחום התמחות לנציג"
+                      style={{ display: "inline-flex", alignItems: "center", gap: 3, fontSize: 10, fontWeight: 700, padding: "1px 8px", borderRadius: 999, border: "1px solid rgba(255,184,0,0.4)", background: "rgba(255,184,0,0.12)", color: "#ffb800", cursor: "pointer" }}
+                    >
+                      <Icon name="error" style={{ fontSize: 12 }} />
+                      השלם פרטים
+                    </button>
                   )}
                 </div>
                 <p style={{ fontSize: 12, color: C.onSurfVar, marginTop: 2 }}>{pro.user.email}</p>

@@ -7,6 +7,8 @@ import { useAuth } from "@/context/AuthContext";
 import { isValidEmail } from "@/lib/validate";
 import { safeRedirectPath } from "@/lib/safeRedirect";
 import { Icon } from "@/components/icons/Icon";
+import { GoogleSignInButton, OrDivider, GOOGLE_CLIENT_ID } from "@/components/GoogleSignInButton";
+import { saveGooglePending } from "@/lib/googlePending";
 
 // ── Color tokens ────────────────────────────────────────────────────────────
 const C = {
@@ -23,7 +25,7 @@ const C = {
 };
 
 function LoginForm() {
-  const { login, user, loading, revalidate } = useAuth();
+  const { login, loginWithGoogle, user, loading, revalidate } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -109,6 +111,25 @@ function LoginForm() {
     }
 
     // רק נתיב פנימי מורשה לתפקיד; כל השאר → הדשבורד
+    if (result.user) router.push(safeRedirectPath(searchParams.get("from"), result.user.role));
+  }
+
+  async function handleGoogle(credential: string) {
+    setError("");
+    setSubmitting(true);
+    const result = await loginWithGoogle(credential);
+    setSubmitting(false);
+
+    if (result.error) {
+      setError(result.error);
+      return;
+    }
+    // חשבון Google חדש → השלמת שם וטלפון בדף ההרשמה
+    if (result.needsRegistration) {
+      saveGooglePending({ credential, profile: result.profile });
+      router.push("/register?google=1");
+      return;
+    }
     if (result.user) router.push(safeRedirectPath(searchParams.get("from"), result.user.role));
   }
 
@@ -217,6 +238,14 @@ function LoginForm() {
                 התחבר לחווית יוקרה דיגיטלית חסרת פשרות
               </p>
             </div>
+
+            {/* Google */}
+            {GOOGLE_CLIENT_ID && (
+              <>
+                <GoogleSignInButton text="signin_with" onCredential={handleGoogle} disabled={submitting} />
+                <OrDivider color={C.onSurfaceVar} />
+              </>
+            )}
 
             {/* Email */}
             <div>

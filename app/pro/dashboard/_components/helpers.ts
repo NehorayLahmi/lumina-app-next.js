@@ -1,5 +1,6 @@
-export const labelOf = (list: { value: string; label: string }[], val: string) =>
-  list.find((x) => x.value === val)?.label ?? val;
+/** תווית תצוגה לערך מהרשימה. null/ריק (עיר/מקצוע שהמנהל טרם הגדיר) → "לא הוגדר" */
+export const labelOf = (list: { value: string; label: string }[], val: string | null | undefined) =>
+  !val ? "לא הוגדר" : list.find((x) => x.value === val)?.label ?? val;
 
 export function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString("he-IL", {

@@ -6,6 +6,7 @@ import { proFieldsError } from "@/lib/validate";
 import { C, adminInput, adminSelect } from "./constants";
 import { Modal, ModalField } from "./Modal";
 import type { Pro } from "./types";
+import { needsCompletion } from "./helpers";
 
 function toSlug(raw: string) {
   return raw.trim().toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, "");
@@ -48,11 +49,12 @@ export function EditProModal({ pro, onClose, onSaved }: {
 }) {
   const [form, setForm] = useState({
     firstName: pro.firstName, lastName: pro.lastName, phone: pro.phone,
-    city: pro.city, profession: pro.profession, pricePerLead: pro.pricePerLead,
+    city: pro.city ?? "", profession: pro.profession ?? "", pricePerLead: pro.pricePerLead,
     telegramChatId: pro.telegramChatId ?? "",
   });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const incomplete = needsCompletion(pro);
 
   const f = (k: keyof typeof form) =>
     (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
@@ -76,8 +78,13 @@ export function EditProModal({ pro, onClose, onSaved }: {
   }
 
   return (
-    <Modal title="עריכת נציג" onClose={onClose}>
+    <Modal title={incomplete ? "השלמת פרטי נציג" : "עריכת נציג"} onClose={onClose}>
       <form onSubmit={submit}>
+        {incomplete && (
+          <p style={{ fontSize: 13, color: "#ffb800", background: "rgba(255,184,0,0.08)", border: "1px solid rgba(255,184,0,0.3)", borderRadius: 10, padding: "8px 12px", marginBottom: 12 }}>
+            הנציג נרשם בעצמו — יש להגדיר עיר ותחום התמחות כדי שיתחיל לקבל לידים.
+          </p>
+        )}
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
           <ModalField label="שם פרטי"><input style={adminInput} value={form.firstName} onChange={f("firstName")} required /></ModalField>
           <ModalField label="שם משפחה"><input style={adminInput} value={form.lastName} onChange={f("lastName")} required /></ModalField>

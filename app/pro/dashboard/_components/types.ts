@@ -28,8 +28,9 @@ export interface ProData {
   firstName: string;
   lastName: string;
   phone: string;
-  city: string;
-  profession: string;
+  /** null = טרם הוגדר ע"י מנהל */
+  city: string | null;
+  profession: string | null;
   pricePerLead: number;
   isActive: boolean;
   adminLocked: boolean;

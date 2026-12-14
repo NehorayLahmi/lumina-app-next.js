@@ -3,9 +3,12 @@
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { PROFESSIONS, CITIES } from "@/lib/options";
 import { isValidEmail, isValidPhone, isValidName, isValidPassword, PHONE_ERROR } from "@/lib/validate";
 import { Icon } from "@/components/icons/Icon";
+import { useAuth } from "@/context/AuthContext";
+import { safeRedirectPath } from "@/lib/safeRedirect";
+import { GoogleSignInButton, OrDivider, GOOGLE_CLIENT_ID } from "@/components/GoogleSignInButton";
+import { takeGooglePending, type GooglePending } from "@/lib/googlePending";
 
 const C = {
   bg:           "#15171c",
@@ -54,13 +57,12 @@ function Field({
 
 export default function RegisterPage() {
   const router = useRouter();
+  const { loginWithGoogle, registerWithGoogle } = useAuth();
 
   const [firstName,  setFirstName]  = useState("");
   const [lastName,   setLastName]   = useState("");
   const [email,      setEmail]      = useState("");
   const [phone,      setPhone]      = useState("");
-  const [city,       setCity]       = useState("");
-  const [profession, setProfession] = useState("");
   const [password,   setPassword]   = useState("");
   const [confirm,    setConfirm]    = useState("");
   const [showPass,   setShowPass]   = useState(false);
@@ -68,6 +70,44 @@ export default function RegisterPage() {
   const [terms,      setTerms]      = useState(false);
   const [error,      setError]      = useState("");
   const [submitting, setSubmitting] = useState(false);
+  // הרשמה עם Google: האימייל מגיע מ-Google, אין סיסמה — משלימים שם וטלפון בלבד
+  const [google,     setGoogle]     = useState<GooglePending | null>(null);
+
+  function startGoogleSignup(p: GooglePending) {
+    setGoogle(p);
+    setEmail(p.profile.email);
+    if (p.profile.firstName) setFirstName(p.profile.firstName);
+    if (p.profile.lastName)  setLastName(p.profile.lastName);
+    setError("");
+  }
+
+  function cancelGoogleSignup() {
+    setGoogle(null);
+    setEmail("");
+    setError("");
+  }
+
+  // הגעה מדף ההתחברות אחרי Google עם חשבון שעדיין לא רשום
+  // (נקרא אחרי ה-hydration — sessionStorage לא קיים בשרת; ה-cleanup מונע קריאה כפולה ב-StrictMode)
+  useEffect(() => {
+    const t = setTimeout(() => {
+      const pending = takeGooglePending();
+      if (pending) startGoogleSignup(pending);
+    }, 0);
+    return () => clearTimeout(t);
+  }, []);
+
+  async function handleGoogle(credential: string) {
+    setError("");
+    setSubmitting(true);
+    const result = await loginWithGoogle(credential);
+    setSubmitting(false);
+
+    if (result.error) { setError(result.error); return; }
+    if (result.needsRegistration) { startGoogleSignup({ credential, profile: result.profile }); return; }
+    // החשבון כבר רשום → פשוט מחוברים
+    if (result.user) router.push(safeRedirectPath(null, result.user.role));
+  }
 
   const orb1Ref = useRef<HTMLDivElement>(null);
   const orb2Ref = useRef<HTMLDivElement>(null);
@@ -96,12 +136,26 @@ export default function RegisterPage() {
       setError("שם משפחה לא תקין — יש להזין שם בעברית או באנגלית (2–50 תווים)");
       return;
     }
-    if (!isValidEmail(email.trim())) {
+    if (!google && !isValidEmail(email.trim())) {
       setError("כתובת אימייל לא תקינה");
       return;
     }
     if (!isValidPhone(phone.trim())) {
       setError(PHONE_ERROR);
+      return;
+    }
+    if (google) {
+      if (!terms) {
+        setError("יש לאשר את תנאי השימוש");
+        return;
+      }
+      setSubmitting(true);
+      const result = await registerWithGoogle({
+        credential: google.credential, firstName: firstName.trim(), lastName: lastName.trim(), phone: phone.trim(), terms,
+      });
+      setSubmitting(false);
+      if (result.error) { setError(result.error); return; }
+      if (result.user) router.push(safeRedirectPath(null, result.user.role));
       return;
     }
     if (!isValidPassword(password)) {
@@ -122,7 +176,7 @@ export default function RegisterPage() {
       const res = await fetch("/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ firstName, lastName, email, phone, city, profession, password }),
+        body: JSON.stringify({ firstName, lastName, email, phone, password }),
       });
       const data = await res.json().catch(() => ({}));
 
@@ -204,6 +258,38 @@ export default function RegisterPage() {
             background: `linear-gradient(to left, ${C.tertiary}, transparent)`,
           }} />
 
+          {/* שלב ראשון: Google */}
+          {GOOGLE_CLIENT_ID && !google && (
+            <div style={{ display: "flex", flexDirection: "column", gap: 16, marginBottom: 16 }}>
+              <GoogleSignInButton text="signup_with" onCredential={handleGoogle} disabled={submitting} />
+              <OrDivider color={C.outline} />
+            </div>
+          )}
+
+          {google && (
+            <div
+              role="status"
+              style={{
+                display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap",
+                background: "rgba(215,186,255,0.08)", border: "1px solid rgba(215,186,255,0.3)",
+                borderRadius: 12, padding: "10px 14px", marginBottom: 16,
+                color: C.onSurface, fontSize: 14,
+              }}
+            >
+              <span>
+                מחובר עם Google כ-<b dir="ltr">{google.profile.email}</b> — נשאר רק להשלים שם וטלפון
+              </span>
+              <button
+                type="button"
+                onClick={cancelGoogleSignup}
+                disabled={submitting}
+                style={{ background: "none", border: "none", color: C.tertiary, fontSize: 14, fontWeight: 600, cursor: "pointer", padding: 0 }}
+              >
+                הרשמה בלי Google
+              </button>
+            </div>
+          )}
+
           <form onSubmit={handleSubmit}>
             <div className="grid grid-cols-1 md:grid-cols-2" style={{ gap: 16, marginBottom: 16 }}>
 
@@ -250,8 +336,9 @@ export default function RegisterPage() {
                   placeholder="pro@lumina.io"
                   autoComplete="email"
                   required
+                  readOnly={!!google}
                   disabled={submitting}
-                  style={inputStyle()}
+                  style={{ ...inputStyle(), ...(google ? { opacity: 0.7, cursor: "not-allowed" } : {}) }}
                 />
               </Field>
 
@@ -271,52 +358,8 @@ export default function RegisterPage() {
                 />
               </Field>
 
-              {/* מקצוע */}
-              <Field label="מקצוע" icon="category" colSpan2 fieldId="reg-profession">
-                <select
-                  id="reg-profession"
-                  className="lumina-select"
-                  value={profession}
-                  onChange={(e) => setProfession(e.target.value)}
-                  required
-                  disabled={submitting}
-                >
-                  <option value="" disabled>בחר תחום התמחות</option>
-                  {PROFESSIONS.map((p) => (
-                    <option key={p.value} value={p.value}>{p.label}</option>
-                  ))}
-                </select>
-                <Icon name="expand_more"
-                  style={{
-                    position: "absolute", left: 16, top: "50%",
-                    transform: "translateY(-50%)",
-                    color: C.outline, fontSize: 22, pointerEvents: "none",
-                  }} />
-              </Field>
-
-              {/* עיר פעילות */}
-              <Field label="עיר פעילות" icon="location_on" colSpan2 fieldId="reg-city">
-                <select
-                  id="reg-city"
-                  className="lumina-select"
-                  value={city}
-                  onChange={(e) => setCity(e.target.value)}
-                  required
-                  disabled={submitting}
-                >
-                  <option value="" disabled>בחר עיר</option>
-                  {CITIES.map((c) => (
-                    <option key={c.value} value={c.value}>{c.label}</option>
-                  ))}
-                </select>
-                <Icon name="expand_more"
-                  style={{
-                    position: "absolute", left: 16, top: "50%",
-                    transform: "translateY(-50%)",
-                    color: C.outline, fontSize: 22, pointerEvents: "none",
-                  }} />
-              </Field>
-
+              {/* סיסמה — לא נדרשת בהרשמה עם Google */}
+              {!google && (<>
               {/* סיסמה */}
               <Field label="סיסמה (לפחות 6 תווים)" icon="lock" colSpan2 fieldId="reg-password">
                 <input
@@ -379,7 +422,22 @@ export default function RegisterPage() {
                   <Icon name={showConf ? "visibility_off" : "visibility"} style={{ fontSize: 22 }} aria-hidden="true" />
                 </button>
               </Field>
+              </>)}
 
+            </div>
+
+            {/* עיר ומקצוע נקבעים ע"י המנהל */}
+            <div
+              role="note"
+              style={{
+                display: "flex", alignItems: "flex-start", gap: 8,
+                background: "rgba(91,213,252,0.08)", border: "1px solid rgba(91,213,252,0.25)",
+                borderRadius: 12, padding: "10px 14px", marginBottom: 16,
+                color: C.onSurfaceVar, fontSize: 14,
+              }}
+            >
+              <Icon name="location_on" style={{ fontSize: 20, color: C.tertiary, flexShrink: 0 }} aria-hidden="true" />
+              <span>עיר הפעילות ותחום ההתמחות ייקבעו על ידי מנהל המערכת לאחר ההרשמה.</span>
             </div>
 
             {/* תנאי שימוש */}
@@ -444,7 +502,7 @@ export default function RegisterPage() {
               onMouseDown={(e)  => { e.currentTarget.style.transform = "scale(0.95)"; }}
               onMouseUp={(e)    => { e.currentTarget.style.transform = "scale(1.02) translateY(-2px)"; }}
             >
-              <span>{submitting ? "נרשם..." : "ליצירת חשבון פרימיום"}</span>
+              <span>{submitting ? "נרשם..." : google ? "השלמת ההרשמה" : "ליצירת חשבון פרימיום"}</span>
               {!submitting && (
                 <Icon name="arrow_back" style={{ fontSize: 22 }} />
               )}

@@ -16,6 +16,26 @@ export interface AuthUser {
   proProfileId: string | null;
 }
 
+/** פרטים שמגיעים מ-Google למשתמש חדש — למילוי מוקדם של טופס ההרשמה */
+export interface GoogleProfile {
+  email: string;
+  firstName: string;
+  lastName: string;
+}
+
+export interface GoogleRegistration {
+  credential: string;
+  firstName: string;
+  lastName: string;
+  phone: string;
+  terms: boolean;
+}
+
+export type AuthResult =
+  | { error: string; user?: undefined; needsRegistration?: undefined }
+  | { user: AuthUser; error?: undefined; needsRegistration?: undefined }
+  | { needsRegistration: true; profile: GoogleProfile; error?: undefined; user?: undefined };
+
 interface AuthContextValue {
   user: AuthUser | null;
   loading: boolean;
@@ -23,6 +43,10 @@ interface AuthContextValue {
     email: string,
     password: string
   ) => Promise<{ error?: string; user?: AuthUser }>;
+  /** התחברות עם Google. משתמש חדש → needsRegistration + פרטי Google להשלמת ההרשמה */
+  loginWithGoogle: (credential: string) => Promise<AuthResult>;
+  /** הרשמת נציג חדש מחשבון Google — מחבר אותו מיד */
+  registerWithGoogle: (data: GoogleRegistration) => Promise<{ error?: string; user?: AuthUser }>;
   /** התנתקות. מחזיר error אם השרת לא אישר — במקרה כזה המשתמש נשאר מחובר */
   logout: () => Promise<{ error?: string }>;
   /**
@@ -49,18 +73,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .finally(() => setLoading(false));
   }, []);
 
-  const login = useCallback(
-    async (
-      email: string,
-      password: string
-    ): Promise<{ error?: string; user?: AuthUser }> => {
-      // שגיאת רשת / תשובה לא תקינה מוחזרות כ-error — לא נזרקות (אחרת הכפתור נתקע על "מתחבר...")
+  /**
+   * POST לנתיב התחברות. שגיאת רשת / תשובה לא תקינה מוחזרות כ-error — לא נזרקות
+   * (אחרת הכפתור נתקע על "מתחבר..."). תשובת needsRegistration (Google, משתמש חדש) מוחזרת כמו שהיא.
+   */
+  const postAuth = useCallback(
+    async (url: string, body: unknown): Promise<AuthResult> => {
       let res: Response;
       try {
-        res = await fetch("/api/auth/login", {
+        res = await fetch(url, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email, password }),
+          body: JSON.stringify(body),
         });
       } catch {
         return { error: "שגיאת חיבור — נסה שוב" };
@@ -68,6 +92,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const data = await res.json().catch(() => ({}));
 
       if (!res.ok) return { error: data.message ?? "התחברות נכשלה" };
+      if (data.needsRegistration) return { needsRegistration: true, profile: data.profile as GoogleProfile };
       if (!data.user) return { error: "שגיאת שרת — נסה שוב מאוחר יותר" };
 
       const authUser: AuthUser = {
@@ -80,6 +105,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return { user: authUser };
     },
     []
+  );
+
+  const login = useCallback(
+    (email: string, password: string) =>
+      postAuth("/api/auth/login", { email, password }) as Promise<{ error?: string; user?: AuthUser }>,
+    [postAuth]
+  );
+
+  const loginWithGoogle = useCallback(
+    (credential: string) => postAuth("/api/auth/google", { credential }),
+    [postAuth]
+  );
+
+  const registerWithGoogle = useCallback(
+    (data: GoogleRegistration) =>
+      postAuth("/api/auth/google/register", data) as Promise<{ error?: string; user?: AuthUser }>,
+    [postAuth]
   );
 
   // המשתמש מנוקה מהזיכרון רק אחרי שהשרת אישר את מחיקת העוגייה.
@@ -117,7 +159,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout, expireSession, revalidate }}>
+    <AuthContext.Provider value={{ user, loading, login, loginWithGoogle, registerWithGoogle, logout, expireSession, revalidate }}>
       {children}
     </AuthContext.Provider>
   );

@@ -63,7 +63,18 @@ export function OverviewTab({ pro, monthlyLeads, monthlyCalls, billableLeads, bi
         </div>
       </section>
 
-      {/* Digital Asset Card */}
+      {/* נרשם בעצמו — עיר ומקצוע עוד לא הוגדרו ע"י המנהל */}
+      {(!pro.city || !pro.profession) ? (
+      <section className="pro-glass pro-fade" role="status" style={{ borderRadius: 24, padding: "16px 20px", animationDelay: "0.15s", border: "1px solid rgba(255,184,0,0.3)" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
+          <Icon name="schedule" style={{ color: "#ffb800", fontSize: 18 }} />
+          <p style={{ fontSize: 13, fontWeight: 700, color: C.onSurface }}>החשבון ממתין להשלמת פרטים</p>
+        </div>
+        <p style={{ fontSize: 12, color: C.onSurfVar, lineHeight: 1.6 }}>
+          מנהל המערכת יגדיר בקרוב את עיר הפעילות ותחום ההתמחות שלך. לאחר מכן יוקם האתר שלך ותתחיל לקבל לידים.
+        </p>
+      </section>
+      ) : (
       <section className="pro-glass pro-fade" style={{ borderRadius: 24, padding: "16px 20px", animationDelay: "0.15s" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
           <Icon name="language" style={{ color: C.tertiary, fontSize: 18, fontVariationSettings: "'FILL' 1" }} />
@@ -91,6 +102,7 @@ export function OverviewTab({ pro, monthlyLeads, monthlyCalls, billableLeads, bi
           </a>
         </div>
       </section>
+      )}
 
       {/* Stats grid */}
       <section className="pro-fade" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, animationDelay: "0.2s" }}>

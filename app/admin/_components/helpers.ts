@@ -1,5 +1,10 @@
-export const labelOf = (list: { value: string; label: string }[], val: string) =>
-  list.find((x) => x.value === val)?.label ?? val;
+/** תווית תצוגה לערך מהרשימה. null/ריק (עיר/מקצוע שהמנהל טרם הגדיר) → "לא הוגדר" */
+/** נציג שנרשם בעצמו ועדיין לא הוגדרו לו עיר ומקצוע */
+export const needsCompletion = (p: { city: string | null; profession: string | null }) =>
+  !p.city || !p.profession;
+
+export const labelOf = (list: { value: string; label: string }[], val: string | null | undefined) =>
+  !val ? "לא הוגדר" : list.find((x) => x.value === val)?.label ?? val;
 
 export function formatDate(iso: string) {
   const d = new Date(iso);

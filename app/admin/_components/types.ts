@@ -11,8 +11,9 @@ export interface Pro {
   firstName: string;
   lastName: string;
   phone: string;
-  city: string;
-  profession: string;
+  /** null = טרם הוגדר ע"י מנהל */
+  city: string | null;
+  profession: string | null;
   pricePerLead: number;
   isActive: boolean;
   adminLocked: boolean;
@@ -45,7 +46,7 @@ export interface Call {
   jobClosedAt: string | null;
   proId: string | null;
   createdAt: string;
-  pro: { firstName: string; lastName: string; phone: string; city: string; profession: string } | null;
+  pro: { firstName: string; lastName: string; phone: string; city: string | null; profession: string | null } | null;
 }
 
 export interface Lead {
@@ -59,7 +60,7 @@ export interface Lead {
   jobClosedAt: string | null;
   proId: string | null;
   createdAt: string;
-  pro: { firstName: string; lastName: string; phone: string; city: string; profession: string } | null;
+  pro: { firstName: string; lastName: string; phone: string; city: string | null; profession: string | null } | null;
 }
 
 export type Tab = "overview" | "pros" | "pages" | "traffic";

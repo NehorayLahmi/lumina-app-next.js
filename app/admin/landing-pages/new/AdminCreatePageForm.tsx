@@ -7,7 +7,7 @@ import { Icon } from "@/components/icons/Icon";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 interface GalleryItem { url: string; publicId: string; }
-interface ProOption   { id: string; firstName: string; lastName: string; phone: string; city: string; profession: string; }
+interface ProOption   { id: string; firstName: string; lastName: string; phone: string; city: string | null; profession: string | null; }
 
 interface FormState {
   mainTitle: string;
@@ -353,7 +353,7 @@ export default function AdminCreatePageForm() {
     }));
   }
 
-  const proOptions = pros.map(p => ({ value: p.id, label: `${p.firstName} ${p.lastName} · ${p.city}` }));
+  const proOptions = pros.map(p => ({ value: p.id, label: `${p.firstName} ${p.lastName} · ${p.city ?? "ללא עיר"}` }));
 
   return (
     <>
