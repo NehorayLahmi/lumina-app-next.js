@@ -84,10 +84,35 @@ function parseGalleryUrls(raw: string): string[] {
   return raw.split(",").map(u => u.trim()).filter(Boolean);
 }
 
-/** "מוסך פחחות ברחובות – מחזירים לרכב..." → ["מוסך פחחות ברחובות", "מחזירים לרכב..."] */
+/**
+ * "מוסך פחחות ברחובות – מחזירים לרכב..." / "מוסך פחחות ברחובות, מחזירים לרכב..."
+ * → ["מוסך פחחות ברחובות", "מחזירים לרכב..."]. מקף קודם לפסיק; בלי מפריד — הכותרת כולה.
+ */
 function splitTitle(title: string): [string, string] {
-  const m = title.match(/^(.+?)\s+[–—-]\s+(.+)$/);
-  return m ? [m[1].trim(), m[2].trim()] : [title.trim(), ""];
+  const t = title.trim();
+  const m = t.match(/^(.+?)\s+[–—-]\s+(.+)$/) ?? t.match(/^(.+?),\s*(.+)$/);
+  return m ? [m[1].trim(), m[2].trim()] : [t, ""];
+}
+
+/**
+ * תמונת שיתוף (OG) ביחס 1.91:1 (1200×630) — המידה שוואטסאפ/פייסבוק/גוגל מצפים לה.
+ * Cloudinary ו-Unsplash חותכים בצד שלהם; מקור אחר — כמו שהוא.
+ */
+function ogImageUrl(src: string): string {
+  try {
+    const u = new URL(src);
+    if (u.hostname === "res.cloudinary.com" && u.pathname.includes("/image/upload/")) {
+      u.pathname = u.pathname.replace("/image/upload/", "/image/upload/c_fill,g_auto,w_1200,h_630,f_jpg,q_80/");
+      return u.toString();
+    }
+    if (u.hostname === "images.unsplash.com") {
+      u.searchParams.set("w", "1200");
+      u.searchParams.set("h", "630");
+      u.searchParams.set("fit", "crop");
+      return u.toString();
+    }
+  } catch { /* כתובת לא תקינה — מחזירים כמו שהיא */ }
+  return src;
 }
 
 const cityLabel = (slug: string) => CITIES.find(c => c.value === slug)?.label ?? slug;
@@ -129,6 +154,9 @@ export async function generateMetadata({
     [data.subTitle?.trim(), `${shortTitle} – התקשרו עכשיו: ${toDisplay(data.twilioNumber)}`].filter(Boolean).join(". "),
     160
   );
+  const shareImage = data.heroImage
+    ? [{ url: ogImageUrl(data.heroImage), width: 1200, height: 630, alt: data.mainTitle }]
+    : [];
   return {
     title: data.mainTitle,
     description,
@@ -141,13 +169,13 @@ export async function generateMetadata({
       title: data.mainTitle,
       description,
       url: data.isDraft ? undefined : canonicalUrl,
-      images: data.heroImage ? [data.heroImage] : [],
+      images: shareImage,
     },
     twitter: {
-      card: data.heroImage ? "summary_large_image" : "summary",
+      card: shareImage.length ? "summary_large_image" : "summary",
       title: data.mainTitle,
       description,
-      images: data.heroImage ? [data.heroImage] : [],
+      images: shareImage,
     },
   };
 }
