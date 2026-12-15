@@ -67,7 +67,7 @@ export function LeadForm({ profession, city, proName }: Props) {
         <div style={{ width: 64, height: 64, borderRadius: "50%", background: "rgba(0,242,255,0.15)", border: "1px solid rgba(0,242,255,0.4)", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 20px" }}>
           <Icon name="check_circle" style={{ fontSize: 30, color: "#00f2ff", fontVariationSettings: "'FILL' 1" }} aria-hidden="true" />
         </div>
-        <h3 style={{ fontSize: 22, fontWeight: 700, color: "#e2e2e7", marginBottom: 8 }}>הפרטים נשלחו בהצלחה!</h3>
+        <h2 style={{ fontSize: 22, fontWeight: 700, color: "#e2e2e7", marginBottom: 8 }}>הפרטים נשלחו בהצלחה!</h2>
         <p style={{ fontSize: 14, color: "#b4b5b5" }}>{proName} יחזור אליך בהקדם.</p>
       </div>
     );
@@ -85,7 +85,8 @@ export function LeadForm({ profession, city, proName }: Props) {
 
   return (
     <div className="cyber-glass cyber-glow" style={{ borderRadius: 28, padding: "32px 28px" }}>
-      <h3 style={{ fontSize: 22, fontWeight: 700, color: "#ffdca1", marginBottom: 24 }}>השאירו פרטים ונחזור אליכם</h3>
+      <h2 style={{ fontSize: 22, fontWeight: 700, color: "#ffdca1", margin: "0 0 6px" }}>השאירו פרטים ונחזור אליכם</h2>
+      <p style={{ fontSize: 14, color: "#b4b5b5", margin: "0 0 20px" }}>רק שם וטלפון — {proName || "בעל המקצוע"} יחזור אליכם בהקדם.</p>
       <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: 16 }} noValidate>
         <div>
           <label
@@ -101,6 +102,7 @@ export function LeadForm({ profession, city, proName }: Props) {
             onChange={e => { setName(e.target.value); if (nameErr) setNameErr(""); }}
             required
             autoComplete="name"
+            enterKeyHint="next"
 
             style={{ ...inputStyle, borderColor: nameErr ? "rgba(255,100,80,0.6)" : undefined }}
             onFocus={e => { e.currentTarget.style.borderColor = nameErr ? "rgba(255,100,80,0.8)" : "rgba(0,242,255,0.7)"; e.currentTarget.style.boxShadow = "0 0 0 3px rgba(0,242,255,0.25)"; e.currentTarget.style.outline = "none"; }}
@@ -122,6 +124,9 @@ export function LeadForm({ profession, city, proName }: Props) {
             onChange={e => { setPhone(e.target.value); if (phoneErr) setPhoneErr(""); }}
             required
             autoComplete="tel"
+            inputMode="tel"
+            enterKeyHint="send"
+            placeholder="050-1234567"
 
             dir="ltr"
             style={{ ...inputStyle, textAlign: "left", borderColor: phoneErr ? "rgba(255,100,80,0.6)" : undefined }}
@@ -153,7 +158,7 @@ export function LeadForm({ profession, city, proName }: Props) {
           onMouseEnter={e => { if (state !== "loading") e.currentTarget.style.transform = "scale(1.02)"; }}
           onMouseLeave={e => { e.currentTarget.style.transform = "scale(1)"; }}
         >
-          {state === "loading" ? "שולח..." : "שליחת פרטים"}
+          {state === "loading" ? "שולח..." : "חזרו אליי עכשיו"}
         </button>
       </form>
     </div>

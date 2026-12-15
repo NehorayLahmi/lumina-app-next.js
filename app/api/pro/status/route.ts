@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { getAuthUser } from "@/lib/auth";
 import { BACKEND_URL as BACKEND } from "@/lib/config";
 import { backendFetch, connectionErrorResponse, forwardBackendResponse } from "@/lib/backend";
+import { invalidateAfterMutation } from "@/lib/landingCache";
 
 export async function PATCH(req: NextRequest) {
   const user = await getAuthUser();
@@ -26,5 +27,7 @@ export async function PATCH(req: NextRequest) {
   } catch {
     return connectionErrorResponse();
   }
+  // הפעלה/השבתה של נציג משנה את המספר שמוצג בדף הנחיתה שלו
+  invalidateAfterMutation("PATCH", res);
   return forwardBackendResponse(res);
 }

@@ -4,7 +4,7 @@ import { useRef } from "react";
 import Image from "next/image";
 import { Icon } from "@/components/icons/Icon";
 
-export function GalleryCarousel({ images }: { images: string[] }) {
+export function GalleryCarousel({ images, altPrefix }: { images: string[]; altPrefix: string }) {
   const ref = useRef<HTMLDivElement>(null);
 
   function scroll(dir: "prev" | "next") {
@@ -56,7 +56,7 @@ export function GalleryCarousel({ images }: { images: string[] }) {
           >
             <Image
               src={src}
-              alt={`עבודה מספר ${i + 1}`}
+              alt={`${altPrefix} – עבודה ${i + 1}`}
               fill
               className="object-cover"
               sizes="300px"
